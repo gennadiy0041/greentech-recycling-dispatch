@@ -108,6 +108,7 @@ export function assemblePlan(shift, state, raw, { algorithm, elapsedMs = 0 }) {
         planTime: c.planTime ?? c.time,
         urgent: c.urgent,
         at: c.at,
+        ...(c.photo ? { photo: c.photo } : {}),
       }))
       .sort(byId);
     return {

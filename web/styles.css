@@ -700,8 +700,19 @@ select.cell {
 
 .fill-cell {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 2px 4px;
+}
+
+/* Подсказка «по фото» уходит под число, а не сжимает поле ввода в узкой колонке. */
+.fill-cell .cell {
+  flex: 1 1 40px;
+  min-width: 40px;
+}
+
+.fill-cell .photo-hint {
+  margin-left: 17px;
 }
 
 .bin {
@@ -3219,6 +3230,281 @@ tr:hover .row-action,
 
 .drv-foot {
   margin-top: 18px;
+}
+
+/* --- фото бака при вывозе --- */
+
+.drv-photo {
+  margin: 0 0 10px;
+}
+
+.drv-photo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  border: 2px dashed var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.drv-photo-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.drv-photo-btn:active {
+  filter: brightness(0.95);
+}
+
+.drv-photo-btn.is-disabled,
+.drv-photo-retake.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.drv-photo.has-photo {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.drv-photo.needs-level {
+  border-color: var(--urgent);
+  background: var(--urgent-soft);
+}
+
+.drv-photo-img {
+  display: block;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--track);
+  cursor: zoom-in;
+}
+
+.drv-photo-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 420px) {
+  .drv-photo.has-photo {
+    grid-template-columns: 84px 1fr;
+  }
+  .drv-photo-img {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+.drv-photo-side small {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.drv-levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.drv-level {
+  min-height: 44px;
+  border: 2px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  touch-action: manipulation;
+}
+
+.drv-level.is-on {
+  color: #fff;
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+.drv-level.lv-empty.is-on {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+
+.drv-level.lv-full.is-on,
+.drv-level.lv-over.is-on {
+  background: var(--urgent-ink);
+  border-color: var(--urgent-ink);
+}
+
+.drv-photo-retake {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.drv-photo-sample {
+  display: block;
+  margin: 6px auto 0;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.drv-photo-sample[disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.photo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 2px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: zoom-in;
+}
+
+.photo-chip img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--track);
+}
+
+.photo-chip svg {
+  width: 13px;
+  height: 13px;
+}
+
+.photo-chip.lv-full span,
+.photo-chip.lv-over span {
+  color: var(--urgent-ink);
+  font-weight: 700;
+}
+
+img.is-missing {
+  visibility: hidden;
+}
+
+.photo-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 2px 5px;
+  border: 1px dashed var(--line-2);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.photo-hint svg {
+  width: 12px;
+  height: 12px;
+}
+
+.photo-hint.lv-full,
+.photo-hint.lv-over {
+  color: var(--urgent-ink);
+  border-color: var(--urgent);
+}
+
+.photo-hint.is-same {
+  opacity: 0.5;
+  border-style: solid;
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 12, 10, 0.84);
+  cursor: zoom-out;
+}
+
+.photo-lightbox figure {
+  margin: 0;
+  max-width: min(92vw, 960px);
+}
+
+.photo-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 8px;
+}
+
+.photo-lightbox figcaption {
+  margin-top: 10px;
+  color: #fff;
+  font-size: 15px;
+  text-align: center;
+}
+
+.photo-credit {
+  display: block;
+  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+
+.photo-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.photo-close svg {
+  width: 22px;
+  height: 22px;
 }
 
 /* --- телефон --- */

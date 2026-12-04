@@ -46,6 +46,7 @@ const paths = {
   list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.5 6.5l1.2 1.2L7 5.4M3.5 12l1.2 1.2L7 10.9M3.5 17.5l1.2 1.2L7 16.4"/>',
   grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+  camera: '<path d="M3.5 8.5h3.7l1.7-2.6h6.2l1.7 2.6h3.7v10.6h-17z"/><circle cx="12" cy="13.6" r="3.4"/>',
 };
 
 export const icon = (name, extra = '') =>

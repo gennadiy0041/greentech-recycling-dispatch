@@ -9,6 +9,7 @@ import {
   isCompleted,
   markCompleted,
   parseNumber,
+  photoLevel,
   planShift,
   undoCompleted,
   updateCompleted,
@@ -21,7 +22,19 @@ import { renderDriver } from './views/driver.js';
 import { renderCompare } from './views/compare.js';
 import { renderChecks } from './views/checks.js';
 import { buildControlRuns } from '../src/checks/control-runs.js';
-import { binGlyph, esc, icon, num, truckLabel } from './lib/dom.js';
+import { binGlyph, esc, icon, num, time, truckLabel } from './lib/dom.js';
+import {
+  addToJournal,
+  compressPhoto,
+  deletePhoto,
+  getPhoto,
+  hydratePhotos,
+  newPhotoId,
+  photoHints,
+  removeFromJournal,
+  samplePhotoFile,
+  savePhoto,
+} from './lib/photos.js';
 import { startTour } from './tour.js';
 
 const STORAGE_KEY = 'greentech-dispatch/v2';
@@ -52,6 +65,8 @@ const state = {
   whatIf: null, // вариант «Сравнить с текущим планом» до применения
   editFact: null, // выполненный заезд, факт которого правится
   driverTruck: 0,
+  pendingPhotos: {}, // pointId → { id, level, at }: фото бака снято, заезд ещё не отмечен
+  photoHints: new Map(), // заполнение по фото прошлых вывозов для точек смены
 };
 
 const $view = document.getElementById('view');
@@ -96,6 +111,7 @@ function loadPreset(key, { reason = 'Загрузка смены' } = {}) {
   if (!preset) return;
   document.activeElement?.blur?.();
   state.presetKey = key;
+  discardPendingPhotos();
   const data = clone(preset.data);
   data.completed ??= [];
   state.draft = data;
@@ -354,18 +370,38 @@ function complete(pointId, truckId) {
     render();
     return;
   }
+  // Фото бака снято — без отметки заполнения не принимаем: иначе снимок ничего не скажет о площадке.
+  const pending = state.pendingPhotos[pointId];
+  if (pending && !pending.level) {
+    toast(`Отметьте, насколько полон бак ${pointId} на фото, или переснимите.`, 'error');
+    render();
+    return;
+  }
+  const photo = pending ? { id: pending.id, level: pending.level, at: pending.at } : null;
   const at = new Date().toISOString();
-  const shift = markCompleted(state.committed, pointId, truckId, at);
+  const shift = markCompleted(state.committed, pointId, truckId, at, photo ? { photo } : {});
   state.draft.completed = shift.completed.map((c) => ({ ...c }));
   const ti = shift.trucks.findIndex((t) => t.id === truckId);
-  recalcAfterHistory(`Заезд ${pointId} выполнен · ${truckLabel(ti)}`, 'done');
-  toast(`${pointId} отмечена выполненной (${truckLabel(ti)}). Груз и время зафиксированы, план пересчитан по остатку.`);
+  let photoText = '';
+  if (photo) {
+    addToJournal({ point: shift.points.find((p) => p.id === pointId), photo, truckId, shift: shift.name });
+    delete state.pendingPhotos[pointId];
+    photoText = ` · фото: ${photoLevel(photo.level).label.toLowerCase()}`;
+  }
+  recalcAfterHistory(`Заезд ${pointId} выполнен · ${truckLabel(ti)}${photoText}`, 'done');
+  toast(`${pointId} отмечена выполненной (${truckLabel(ti)})${photoText}. Груз и время зафиксированы, план пересчитан по остатку.`);
 }
 
 function undo(pointId) {
   if (state.dirty) {
     toast('Сначала пересчитайте план с новыми данными.', 'error');
     return;
+  }
+  // Фото не пропадает: возвращается к точке, и при повторной отметке его не нужно переснимать.
+  const rec = state.committed.completed.find((c) => c.pointId === pointId);
+  if (rec?.photo) {
+    removeFromJournal(rec.photo.id);
+    state.pendingPhotos[pointId] = { ...rec.photo };
   }
   const shift = undoCompleted(state.committed, pointId);
   state.draft.completed = shift.completed.map((c) => ({ ...c }));
@@ -417,6 +453,109 @@ function saveFact(pointId) {
   state.draft.completed = shift.completed.map((c) => ({ ...c }));
   recalcAfterHistory(`Факт заезда ${pointId}: ${num(mass)} кг, ${num(time)} мин`, 'done');
   toast(`Факт ${pointId} сохранён: ${num(mass)} кг, ${num(time)} мин. План пересчитан по остатку.`);
+}
+
+/* --------------------------------------------------------------- фото бака */
+
+async function takePhoto(pointId, file, { credit } = {}) {
+  if (!file?.type?.startsWith('image/')) {
+    toast('Нужен снимок бака: выберите фото.', 'error');
+    return;
+  }
+  let images;
+  try {
+    images = await compressPhoto(file);
+  } catch {
+    toast('Не удалось прочитать фото — попробуйте снять ещё раз.', 'error');
+    return;
+  }
+  const id = newPhotoId();
+  const at = new Date().toISOString();
+  const truckId = state.plan?.trucks[state.driverTruck]?.id ?? '';
+  try {
+    await savePhoto({ id, ...images, pointId, truckId, at, ...(credit ? { credit } : {}) });
+  } catch {
+    toast('Фото не сохранилось: в браузере нет места или хранилище отключено.', 'error');
+    return;
+  }
+  const prev = state.pendingPhotos[pointId];
+  if (prev) deletePhoto(prev.id).catch(() => {});
+  state.pendingPhotos[pointId] = { id, level: null, at };
+  render();
+  toast(`Фото бака ${pointId} сохранено. Отметьте, насколько он полон.`);
+}
+
+/** Демо без камеры: настоящий снимок контейнера из web/assets/photos проходит тот же путь, что фото с телефона. */
+async function useSamplePhoto(pointId) {
+  const index = state.committed?.points.findIndex((p) => p.id === pointId) ?? 0;
+  let sample;
+  try {
+    sample = await samplePhotoFile(Math.max(0, index));
+  } catch {
+    toast('Пример фото не загрузился — откройте демо через сервер и попробуйте ещё раз.', 'error');
+    return;
+  }
+  await takePhoto(pointId, sample.file, { credit: sample.credit });
+}
+
+function setPhotoLevel(pointId, level) {
+  const pending = state.pendingPhotos[pointId];
+  if (!pending || !photoLevel(level)) return;
+  pending.level = level;
+  render();
+}
+
+/** Подставить заполнение по фото прошлых вывозов; план пересчитывает диспетчер, как после любой правки. */
+function applyPhotoFill(index, fill) {
+  const input = document.querySelector(`[data-path="points.${index}.fill"]`);
+  if (!input || input.readOnly) return;
+  const id = state.draft.points[index]?.id ?? '';
+  if (parseNum(input.value) === fill) {
+    toast(`${id}: заполнение уже совпадает с оценкой по фото — ${fill} %.`);
+    return;
+  }
+  input.value = String(fill);
+  onInput(input);
+  renderInputsOnly();
+  toast(`${id}: заполнение ${fill} % по фото прошлых вывозов. Пересчитайте план, чтобы применить.`);
+}
+
+function discardPendingPhotos() {
+  for (const p of Object.values(state.pendingPhotos)) deletePhoto(p.id).catch(() => {});
+  state.pendingPhotos = {};
+}
+
+function openPhoto(id) {
+  closePhoto();
+  const rec = state.committed?.completed.find((c) => c.photo?.id === id);
+  const pending = Object.entries(state.pendingPhotos).find(([, p]) => p.id === id);
+  const pointId = rec?.pointId ?? pending?.[0] ?? '';
+  const photo = rec?.photo ?? pending?.[1];
+  const level = photoLevel(photo?.level);
+  const caption = [`Точка ${pointId}`, level ? `заполнение: ${level.label.toLowerCase()}` : 'заполнение не отмечено', photo?.at ? `снято в ${time(photo.at)}` : '']
+    .filter(Boolean)
+    .join(' · ');
+  const box = document.createElement('div');
+  box.className = 'photo-lightbox';
+  box.dataset.action = 'photo-close';
+  box.innerHTML = `<figure><img data-photo="${esc(id)}" data-kind="full" alt="Фото бака ${esc(pointId)}"><figcaption>${esc(caption)}</figcaption></figure>
+    <button class="photo-close" data-action="photo-close" aria-label="Закрыть фото">${icon('x')}</button>`;
+  document.body.append(box);
+  hydratePhotos(box);
+  // Пример для демо подписывается автором и лицензией (CC BY-SA требует указать авторство).
+  getPhoto(id)
+    .then((photoRec) => {
+      if (!photoRec?.credit) return;
+      const credit = document.createElement('small');
+      credit.className = 'photo-credit';
+      credit.textContent = photoRec.credit;
+      box.querySelector('figcaption')?.append(credit);
+    })
+    .catch(() => {});
+}
+
+function closePhoto() {
+  document.querySelectorAll('.photo-lightbox').forEach((el) => el.remove());
 }
 
 /* --------------------------------------------------------------- сравнить с текущим планом */
@@ -606,14 +745,17 @@ function render() {
   document.body.dataset.view = state.view;
   const overlay = document.getElementById('overlay');
   if (overlay) overlay.innerHTML = state.whatIf ? renderWhatIf(state) : '';
-  if (state.view === 'console') renderConsole();
-  else if (state.view === 'driver') {
+  if (state.view === 'console') {
+    state.photoHints = photoHints(state.draft?.points);
+    renderConsole();
+  } else if (state.view === 'driver') {
     $view.innerHTML = `<div class="page driver-page">${renderDriver(state)}</div>`;
   } else if (state.view === 'compare') {
     $view.innerHTML = `<div class="page">${renderCompare(state)}</div>`;
   } else {
     $view.innerHTML = `<div class="page">${renderChecks(state)}</div>`;
   }
+  hydratePhotos($view);
 }
 
 function renderConsole() {
@@ -695,8 +837,16 @@ function bindEvents() {
       importFile(e.target.files[0]);
       e.target.value = '';
     }
+    if (e.target.matches('input[data-photo-input]') && e.target.files[0]) {
+      takePhoto(e.target.dataset.photoInput, e.target.files[0]);
+      e.target.value = '';
+    }
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.querySelector('.photo-lightbox')) {
+      closePhoto();
+      return;
+    }
     if (e.key === 'Escape' && state.whatIf) {
       state.whatIf = null;
       render();
@@ -765,6 +915,11 @@ function bindEvents() {
       history.replaceState(null, '', `#driver/${state.plan?.trucks[state.driverTruck]?.id ?? 'M1'}`);
       render();
     } else if (a === 'open-driver') setView('driver');
+    else if (a === 'photo-level') setPhotoLevel(el.dataset.point, el.dataset.level);
+    else if (a === 'photo-open') openPhoto(el.dataset.photoId);
+    else if (a === 'photo-sample') useSamplePhoto(el.dataset.point);
+    else if (a === 'photo-close') closePhoto();
+    else if (a === 'photo-fill') applyPhotoFill(Number(el.dataset.index), Number(el.dataset.fill));
     else if (a === 'undo') undo(el.dataset.point);
     else if (a === 'fleet') setFleet(Number(el.dataset.count));
     else if (a === 'add-point') addPoint();
@@ -839,7 +994,7 @@ const tourApp = {
 };
 
 // Контрольные прогоны и смены эксперимента открываются прямо в диспетчерской.
-window.__dispatch = { state, loadPreset, recalc, complete, undo, startTour: () => startTour(tourApp) };
+window.__dispatch = { state, loadPreset, recalc, complete, undo, takePhoto, startTour: () => startTour(tourApp) };
 
 function openScenario(checkKey) {
   const check = state.checks?.find((c) => c.key === checkKey);
@@ -848,6 +1003,7 @@ function openScenario(checkKey) {
   state.view = 'console';
   state.presetKey = check.preset;
   document.getElementById('preset').value = check.preset;
+  discardPendingPhotos();
   state.draft = clone(check.state);
   state.draft.completed ??= [];
   state.committed = null;
@@ -861,6 +1017,7 @@ function openExperimentShift(shiftKey, run) {
   if (!r) return;
   state.view = 'console';
   state.presetKey = null;
+  discardPendingPhotos();
   state.draft = clone(r.input);
   state.draft.source = `${r.title}. ${r.note ?? ''}`.trim();
   state.committed = null;

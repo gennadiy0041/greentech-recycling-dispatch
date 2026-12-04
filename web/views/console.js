@@ -1,6 +1,7 @@
 // Экран диспетчерской: условия смены слева, план и объяснение в центре, журнал справа.
 
-import { describeBlockers } from '../../src/core/index.js';
+import { describeBlockers, photoLevel, photoPointKey } from '../../src/core/index.js';
+import { photoChip } from './driver.js';
 import {
   binGlyph,
   esc,
@@ -124,6 +125,13 @@ function pointRow(p, i, state) {
   const ro = locked ? 'readonly tabindex="-1"' : '';
   const status = statusChip(p, state, done);
   const fillNum = Number(String(p.fill).replace(',', '.'));
+  // Заполнение по фото прошлых вывозов этой площадки — подставляется одним нажатием.
+  const hint = locked ? null : state.photoHints?.get(photoPointKey(p));
+  const hintBtn = hint
+    ? `<button class="photo-hint lv-${hint.level}${hint.fill === fillNum ? ' is-same' : ''}" data-action="photo-fill" data-index="${i}" data-fill="${hint.fill}"
+        data-tip="По ${hint.used} фото последних вывозов бак к приезду обычно «${photoLevel(hint.level).label.toLowerCase()}» — около ${hint.fill} %.${hint.fill === fillNum ? ' Уже подставлено.' : ' Нажмите, чтобы подставить в заполнение.'}"
+        aria-label="Заполнение точки ${esc(p.id)} по фото: ${hint.fill} %">${icon('camera')}${hint.fill} %</button>`
+    : '';
   return `
     <tr data-point="${esc(p.id)}" class="${urgent ? 'is-urgent' : ''}${locked ? ' is-done' : ''}">
       <td><input class="cell id${cls('id')}" data-path="points.${i}.id" value="${esc(p.id)}" maxlength="10" ${ro} aria-label="ID точки ${i + 1}"></td>
@@ -134,7 +142,7 @@ function pointRow(p, i, state) {
           ${p.material && !MATERIALS.some((m) => m.key === p.material) ? `<option selected>${esc(p.material)}</option>` : ''}
         </select>
       </td>
-      <td><div class="fill-cell">${binGlyph(fillNum, urgent)}<input class="cell num${cls('fill')}" inputmode="decimal" data-path="points.${i}.fill" value="${esc(p.fill)}" ${ro} aria-label="Заполнение точки ${i + 1}, %"></div></td>
+      <td><div class="fill-cell">${binGlyph(fillNum, urgent)}<input class="cell num${cls('fill')}" inputmode="decimal" data-path="points.${i}.fill" value="${esc(p.fill)}" ${ro} aria-label="Заполнение точки ${i + 1}, %">${hintBtn}</div></td>
       <td><input class="cell num${cls('mass')}" inputmode="decimal" data-path="points.${i}.mass" value="${esc(p.mass)}" ${ro} aria-label="Масса партии точки ${i + 1}, кг"></td>
       <td><input class="cell num${cls('time')}" inputmode="decimal" data-path="points.${i}.time" value="${esc(p.time)}" ${ro} aria-label="Время заезда точки ${i + 1}, мин"></td>
       <td>${status}</td>
@@ -472,6 +480,7 @@ function stopRow(p, t, done, tag = null, state = {}) {
     `${num(p.fill)} %`,
     p.urgent ? '<span class="urg">срочная</span>' : '',
     done && p.at ? `выполнено в ${time(p.at)}` : '',
+    done && p.photo ? photoChip(p.photo, p.id) : '',
     factDiffers ? `<span class="fact-note">факт; по данным точки ${num(p.planMass)} кг · ${num(p.planTime)} мин</span>` : '',
   ]
     .filter(Boolean)

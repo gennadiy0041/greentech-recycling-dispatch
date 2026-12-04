@@ -2,8 +2,41 @@
 // Отметка вызывает то же действие, что и в диспетчерской (app.js → complete → markCompleted),
 // поэтому груз фиксируется один раз, а план пересчитывается по остатку.
 // Ссылка на машину: …/#driver/M1 или …/#driver/M2.
+// Перед отметкой водитель может сфотографировать бак и одним касанием отметить заполнение:
+// фото уходит в запись заезда и в журнал площадки (web/lib/photos.js).
 
+import { PHOTO_LEVELS, photoLevel } from '../../src/core/photos.js';
 import { esc, icon, num, plural, time, truckLabel, truckVar } from '../lib/dom.js';
+
+/** Блок фото в карточке заезда: кнопка камеры или снимок с выбором заполнения. */
+function photoBlock(p, pending, disabled) {
+  const input = (label, cls) => `<label class="${cls}${disabled ? ' is-disabled' : ''}">${label}
+      <input type="file" accept="image/*" capture="environment" data-photo-input="${esc(p.id)}" ${disabled ? 'disabled' : ''} hidden>
+    </label>`;
+  if (!pending) {
+    return `<div class="drv-photo">${input(`${icon('camera')} Сфотографировать бак`, 'drv-photo-btn')}
+      <button class="drv-photo-sample" data-action="photo-sample" data-point="${esc(p.id)}" ${disabled ? 'disabled' : ''}>Нет камеры под рукой? Взять пример фото</button></div>`;
+  }
+  const levels = PHOTO_LEVELS.map(
+    (l) => `<button class="drv-level lv-${l.key}${pending.level === l.key ? ' is-on' : ''}" data-action="photo-level" data-point="${esc(p.id)}" data-level="${l.key}" aria-pressed="${pending.level === l.key}" ${disabled ? 'disabled' : ''}>${esc(l.label)}</button>`,
+  ).join('');
+  return `<div class="drv-photo has-photo${pending.level ? '' : ' needs-level'}">
+      <button class="drv-photo-img" data-action="photo-open" data-photo-id="${esc(pending.id)}" aria-label="Открыть фото бака ${esc(p.id)}"><img data-photo="${esc(pending.id)}" alt="Фото бака ${esc(p.id)}"></button>
+      <div class="drv-photo-side">
+        <small>${pending.level ? 'Заполнение на фото' : 'Насколько полон бак на фото?'}</small>
+        <div class="drv-levels">${levels}</div>
+        ${input('Переснять', 'drv-photo-retake')}
+      </div>
+    </div>`;
+}
+
+/** Миниатюра фото у выполненного заезда. */
+export function photoChip(photo, pointId) {
+  const level = photoLevel(photo?.level);
+  if (!photo || !level) return '';
+  return `<button class="photo-chip lv-${level.key}" data-action="photo-open" data-photo-id="${esc(photo.id)}" title="Фото бака ${esc(pointId)} при вывозе — открыть">
+      <img data-photo="${esc(photo.id)}" alt="">${icon('camera')}<span>${esc(level.label.toLowerCase())}</span></button>`;
+}
 
 export function renderDriver(state) {
   const plan = state.plan;
@@ -29,6 +62,7 @@ export function renderDriver(state) {
             <small>${esc(p.material || '')} · ${num(p.fill)} %${p.urgent ? ' · <span class="urg">срочная</span>' : ''}</small></div>
         </div>
         <div class="drv-figs"><span><b>${num(p.mass)}</b> кг</span><span><b>${num(p.time)}</b> мин с возвратом</span></div>
+        ${photoBlock(p, state.pendingPhotos?.[p.id], stale || t.locked)}
         <button class="drv-done" data-action="complete" data-point="${esc(p.id)}" data-truck="${esc(t.id)}" ${stale || t.locked ? 'disabled' : ''}>
           ${icon('check')} Заезд ${esc(p.id)} выполнен
         </button>
@@ -40,6 +74,7 @@ export function renderDriver(state) {
       (c) => `<li class="drv-done-item" data-point="${esc(c.id)}">
         <span class="drv-id small">${icon('check')}${esc(c.id)}</span>
         <span>${esc(c.name || '')} · ${num(c.mass)} кг · ${num(c.time)} мин${c.at ? ` · в ${time(c.at)}` : ''}</span>
+        ${photoChip(c.photo, c.id)}
         <button class="done-btn undo" data-action="undo" data-point="${esc(c.id)}" ${stale ? 'disabled' : ''}>${icon('undo')} Отменить</button>
       </li>`,
     )
@@ -61,6 +96,7 @@ export function renderDriver(state) {
       ${stops ? `<ol class="drv-stops">${stops}</ol>` : ''}
       ${done ? `<h3 class="drv-h small">Выполнено</h3><ul class="drv-done-list">${done}</ul>` : ''}
       <p class="muted small drv-foot">Отметка фиксирует машину, точку, груз и время; повторное нажатие или обновление страницы груз не удваивает.
+        Фото бака необязательно: с ним диспетчер видит, как заполнена площадка к приезду, и подставляет это в следующую смену. Снимки хранятся только в этом браузере.
         Ссылка для водителя: <code>#driver/${esc(t.id)}</code>. Отметки сохраняются в этом браузере и сразу видны во вкладке диспетчерской.</p>
     </div>`;
 }

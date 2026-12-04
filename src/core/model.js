@@ -3,6 +3,7 @@
 // что именно исправить, а последний корректный план остался на экране.
 
 import { hasAtMostTwoDecimals } from './units.js';
+import { normalizePhoto } from './photos.js';
 
 export const URGENT_THRESHOLD = 85; // срочная точка: заполнение от 85 % включительно
 export const MAX_TRUCKS = 2;
@@ -145,6 +146,9 @@ export function validateShift(input) {
       planTime: c?.planTime !== undefined ? parseNumber(c.planTime) : point.time,
       at: c?.at ?? null,
     });
+    // Фото бака при вывозе (необязательно): только ссылка на снимок и отметка заполнения.
+    const photo = normalizePhoto(c?.photo);
+    if (photo) completed.at(-1).photo = photo;
   });
 
   return {

@@ -7,7 +7,8 @@ const clone = (shift) => JSON.parse(JSON.stringify(shift));
 
 /**
  * Отметить заезд выполненным: фиксируем машину, точку, груз и время на момент отметки.
- * actual — фактические масса и время, если водитель сообщил другие (по умолчанию — данные точки).
+ * actual — фактические масса и время, если водитель сообщил другие (по умолчанию — данные точки),
+ * и photo — фото бака при вывозе: { id, level, at }.
  * Повторная отметка той же точки — ошибка: груз одного заезда не учитывается дважды.
  */
 export function markCompleted(shift, pointId, truckId, at = new Date().toISOString(), actual = {}) {
@@ -28,6 +29,7 @@ export function markCompleted(shift, pointId, truckId, at = new Date().toISOStri
     planMass: point.mass,
     planTime: point.time,
     at,
+    ...(actual.photo ? { photo: { ...actual.photo } } : {}),
   });
   next.completed.sort((a, b) => compareIds(a.pointId, b.pointId));
   return next;
