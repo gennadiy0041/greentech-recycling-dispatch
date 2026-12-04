@@ -1,0 +1,17 @@
+{
+  "name": "greentech-recycling-dispatch",
+  "version": "1.0.0",
+  "description": "Диспетчерская «План вывоза вторсырья» — IT Fest 2026 / Co-Pilot, кейс GreenTech",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "experiment": "node experiments/run-experiment.js",
+    "check": "node --test && node experiments/run-experiment.js"
+  }
+}
