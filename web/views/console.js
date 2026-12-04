@@ -188,7 +188,10 @@ export function renderCommitBar(state) {
     return `
       <div class="commit-row">
         <div class="commit-note"><strong>Есть непересчитанные изменения.</strong> ${list}${state.pendingChanges.length > 3 ? '…' : ''}</div>
-        <button class="primary is-armed" data-action="recalc">Пересчитать <kbd>Enter</kbd></button>
+        <div class="commit-actions">
+          <button class="light-btn" data-action="whatif" title="Показать новый план рядом с действующим, не применяя изменения">${icon('grid')} Сравнить с текущим планом</button>
+          <button class="primary is-armed" data-action="recalc">Пересчитать <kbd>Enter</kbd></button>
+        </div>
       </div>`;
   }
   return `
@@ -235,9 +238,13 @@ export function renderPlan(state) {
       </div>
       <div class="verdict${stale ? ' is-stale' : ''}" title="${esc(verified?.title ?? '')}">${renderVerdict(state)}</div>
     </div>
+    ${basisLine(state)}
+    ${answers(plan)}
     ${plan.noFeasibleVisits ? emptyPlanBlock(plan) : ''}
     ${kpis(state)}
-    <div class="trucks">${plan.trucks.map((t) => truckCard(t, plan)).join('')}</div>
+    ${state.breakdown ? breakdownPanel(state) : ''}
+    ${changeSummary(state)}
+    <div class="trucks">${plan.trucks.map((t) => truckCard(t, plan, state)).join('')}</div>
     ${renderWhy(state)}
     <div class="log-inline">${renderLog(state)}</div>
   `;
@@ -308,25 +315,28 @@ function kpis(state) {
   const urgentIds = plan.trucks.flatMap((tr) => [...tr.completed, ...tr.planned]).filter((x) => x.urgent).map((x) => x.id);
   const byTruck = (key) => plan.trucks.map((tr) => num(tr[key])).join(' + ');
   const flash = (key) => (state.flash.has(key) ? ' flash' : '');
+  const sel = (key) => (state.breakdown === key ? ' is-open' : '');
+  const kpiBtn = (key, what) =>
+    `role="button" tabindex="0" data-action="breakdown" data-key="${key}" aria-expanded="${state.breakdown === key}" title="Нажмите: из каких строк сложилось значение «${what}»"`;
   return `
-    <div class="kpis">
-      <div class="kpi urgent${flash('urgent')}">
+    <div class="kpis is-clickable" data-tour="kpis">
+      <div class="kpi urgent${flash('urgent')}${sel('urgent')}" ${kpiBtn('urgent', 'срочные точки')}>
         <div class="kpi-label">Срочные точки</div>
         <div class="kpi-value">${t.urgent}<small>из ${t.urgentInShift}</small>${delta(t.urgent, p?.urgent, '')}</div>
         <div class="urgent-pips">${Array.from({ length: t.urgentInShift }, (_, i) => `<i class="${i < t.urgent ? 'on' : ''}"></i>`).join('')}</div>
         <div class="kpi-foot">${urgentIds.length ? 'вывозим: ' + urgentIds.map(esc).join(', ') : 'срочные не вывозятся'}</div>
       </div>
-      <div class="kpi${flash('mass')}">
+      <div class="kpi${flash('mass')}${sel('mass')}" ${kpiBtn('mass', 'массу')}>
         <div class="kpi-label">Масса</div>
         <div class="kpi-value">${num(t.mass)}<small>кг</small>${delta(t.mass, p?.mass, ' кг')}</div>
         <div class="kpi-foot">${plan.trucks.length > 1 ? 'по машинам: ' + byTruck('usedMass') : 'лимит ' + num(plan.trucks[0].massLimit) + ' кг'}</div>
       </div>
-      <div class="kpi${flash('time')}">
+      <div class="kpi${flash('time')}${sel('time')}" ${kpiBtn('time', 'время')}>
         <div class="kpi-label">Время заездов</div>
         <div class="kpi-value">${num(t.time)}<small>мин</small>${delta(t.time, p?.time, ' мин', true)}</div>
         <div class="kpi-foot">${plan.trucks.length > 1 ? 'по машинам: ' + byTruck('usedTime') : 'лимит ' + num(plan.trucks[0].timeLimit) + ' мин'}</div>
       </div>
-      <div class="kpi${flash('points')}">
+      <div class="kpi${flash('points')}${sel('points')}" ${kpiBtn('points', 'точки')}>
         <div class="kpi-label">Точки</div>
         <div class="kpi-value">${t.points}<small>из ${t.pointsInShift}</small></div>
         <div class="kpi-foot">${t.completedPoints ? `${t.completedPoints} ${plural(t.completedPoints, 'выполнена', 'выполнены', 'выполнено')} · ` : ''}${plan.deferred.length} ${plural(plan.deferred.length, 'отложена', 'отложены', 'отложено')}</div>
@@ -334,7 +344,7 @@ function kpis(state) {
     </div>`;
 }
 
-function truckCard(t, plan) {
+function truckCard(t, plan, state) {
   const fleet = plan.trucks.length > 1;
   const lockNote = t.locked
     ? `<div class="lock-note">${icon('lock')}<div><b>Превышение лимита уже выполненными заездами:</b>
@@ -343,10 +353,23 @@ function truckCard(t, plan) {
         ${t.overflowTime > 0 ? `время ${num(t.completedTime)} мин при лимите ${num(t.timeLimit)} — превышение <b>${num(t.overflowTime)} мин</b>` : ''}.
         Добавление новых заездов запрещено.</div></div>`
     : '';
+  const diff = state.showDelta ? state.lastDiff : null;
+  const change = diff?.trucks.find((x) => x.truckId === t.id);
+  const movedIn = new Set((diff?.fleet?.moved ?? []).filter((m) => m.to === t.index).map((m) => m.id));
+  const tagOf = (id, done) => {
+    if (!change) return null;
+    if (done) return change.completed.includes(id) ? 'выполнено сейчас' : null;
+    if (movedIn.has(id)) return 'перенесена';
+    return change.added.includes(id) ? 'добавлена' : null;
+  };
   const stops = [
-    ...t.completed.map((c) => stopRow(c, t, true)),
-    ...t.planned.map((p) => stopRow(p, t, false)),
+    ...t.completed.map((c) => stopRow(c, t, true, tagOf(c.id, true), state)),
+    ...t.planned.map((p) => stopRow(p, t, false, tagOf(p.id, false), state)),
   ].join('');
+  const removed = (change?.removed ?? []).filter((id) => !movedIn.has(id));
+  const removedNote = removed.length
+    ? `<div class="removed-note">${icon('x')} Снято с рейса после пересчёта: <b>${removed.map(esc).join(', ')}</b></div>`
+    : '';
   return `
     <article class="truck-card${t.locked ? ' is-locked' : ''}" style="--truck:${truckVar(t.index)}" data-truck="${esc(t.id)}">
       <header class="truck-card-head">
@@ -371,7 +394,20 @@ function truckCard(t, plan) {
           ? `<ul class="stops">${stops}</ul>`
           : `<div class="stops-empty">${t.locked ? 'Новые заезды запрещены.' : `Заездов нет: ни одна свободная точка не помещается${fleet ? ' в эту машину' : ''}.`}</div>`
       }
+      ${removedNote}
+      ${historyNote(t)}
     </article>`;
+}
+
+/** Почему выполненные заезды остаются в рейсе: факт зафиксирован, оптимизация идёт по остатку. */
+function historyNote(t) {
+  if (!t.completed.length) return '';
+  const ids = t.completed.map((c) => esc(c.id)).join(', ');
+  const rest = t.locked
+    ? 'новые заезды запрещены, пока лимит ниже израсходованного'
+    : `для новых заездов остаётся ${num(Math.max(0, t.massLimit - t.completedMass))} кг и ${num(Math.max(0, t.timeLimit - t.completedTime))} мин`;
+  return `<div class="history-note">${icon('lock')}<span><b>${ids}</b> — в истории смены: ${num(t.completedMass)} кг и ${num(t.completedTime)} мин уже
+    затрачены и не пересчитываются; оптимизация идёт только по свободным точкам, ${rest}.</span></div>`;
 }
 
 function niceStep(max) {
@@ -429,28 +465,44 @@ function gauge(t, kind) {
     </div>`;
 }
 
-function stopRow(p, t, done) {
+function stopRow(p, t, done, tag = null, state = {}) {
+  const factDiffers = done && (p.mass !== p.planMass || p.time !== p.planTime);
   const meta = [
     p.material ? esc(p.material) : '',
     `${num(p.fill)} %`,
     p.urgent ? '<span class="urg">срочная</span>' : '',
     done && p.at ? `выполнено в ${time(p.at)}` : '',
+    factDiffers ? `<span class="fact-note">факт; по данным точки ${num(p.planMass)} кг · ${num(p.planTime)} мин</span>` : '',
   ]
     .filter(Boolean)
     .join(' · ');
+  const editing = done && state.editFact === p.id;
   const action = done
-    ? `<button class="done-btn undo" data-action="undo" data-point="${esc(p.id)}" title="Вернуть точку в план">${icon('undo')} Отменить</button>`
-    : `<button class="done-btn" data-action="complete" data-point="${esc(p.id)}" data-truck="${esc(t.id)}" title="Заезд выполнен: груз и время фиксируются">${icon('check')} Выполнен</button>`;
+    ? `<div class="done-actions">
+        <button class="done-btn ghost" data-action="fact-edit" data-point="${esc(p.id)}" title="Поправить фактические массу и время заезда">Факт</button>
+        <button class="done-btn undo" data-action="undo" data-point="${esc(p.id)}" title="Вернуть точку в план">${icon('undo')} Отменить</button>
+      </div>`
+    : `<button class="done-btn" data-action="complete" data-point="${esc(p.id)}" data-truck="${esc(t.id)}" title="Заезд выполнен: машина, точка, груз и время фиксируются">${icon('check')} Выполнен</button>`;
+  const figures = editing
+    ? `<label class="fact-field"><input inputmode="decimal" data-fact="${esc(p.id)}:mass" value="${esc(num(p.mass))}" aria-label="Фактическая масса ${esc(p.id)}, кг"><small>кг</small></label>
+       <label class="fact-field"><input inputmode="decimal" data-fact="${esc(p.id)}:time" value="${esc(num(p.time))}" aria-label="Фактическое время ${esc(p.id)}, мин"><small>мин</small></label>`
+    : `<div class="stop-figure">${num(p.mass)}<small>кг</small></div>
+      <div class="stop-figure">${num(p.time)}<small>мин</small></div>`;
+  const editActions = editing
+    ? `<div class="done-actions">
+        <button class="done-btn" data-action="fact-save" data-point="${esc(p.id)}">${icon('check')} Сохранить</button>
+        <button class="done-btn ghost" data-action="fact-cancel" data-point="${esc(p.id)}">Отмена</button>
+      </div>`
+    : action;
   return `
-    <li class="stop${done ? ' is-done' : ''}${p.urgent ? ' is-urgent' : ''}" data-point="${esc(p.id)}">
+    <li class="stop${done ? ' is-done' : ''}${p.urgent ? ' is-urgent' : ''}${tag ? ' is-fresh' : ''}${editing ? ' is-editing' : ''}" data-point="${esc(p.id)}">
       <span class="stop-id">${esc(p.id)}</span>
       <div class="stop-main">
-        <div class="stop-name">${esc(p.name || 'Точка ' + p.id)}${done ? ' <span class="muted small">· выполнено</span>' : ''}</div>
+        <div class="stop-name">${esc(p.name || 'Точка ' + p.id)}${done ? ' <span class="muted small">· выполнено</span>' : ''}${tag ? ` <span class="fresh-tag">${esc(tag)}</span>` : ''}</div>
         <div class="stop-meta">${meta}</div>
       </div>
-      <div class="stop-figure">${num(p.mass)}<small>кг</small></div>
-      <div class="stop-figure">${num(p.time)}<small>мин</small></div>
-      ${action}
+      ${figures}
+      ${editActions}
     </li>`;
 }
 
@@ -466,7 +518,7 @@ function renderWhy(state) {
         ${explain?.funnel ? funnel(explain.funnel, plan) : '<p class="muted small">Вариантов слишком много для наглядного перечня — план найден точным методом ветвей и границ.</p>'}
         ${explain?.funnel ? alternatives(explain.funnel, fleet, plan) : ''}
       </section>
-      <section class="card">
+      <section class="card" data-tour="deferred">
         <div class="section-title"><h3>Отложенные точки</h3><span class="eyebrow">какой лимит мешает</span></div>
         ${deferredList(plan)}
         ${moreUrgent(explain?.more, fleet)}
@@ -562,16 +614,38 @@ function deferredList(plan) {
           <div class="reason-title">${esc(d.name || 'Точка ' + d.id)}${d.urgent ? `<span class="tag">срочная · ${num(d.fill)} %</span>` : `<span class="muted small"> · ${num(d.fill)} %</span>`}</div>
           <div class="muted small">${esc(summary(d, fleet))}</div>
           <div class="blockers">${rows}</div>
+          ${d.urgent ? fixBlock(d, plan) : ''}
         </div>
       </li>`;
     })
     .join('')}</ul>`;
 }
 
+/** Что изменить, чтобы забрать отложенную срочную точку: точный дефицит у каждой машины и проверка варианта. */
+function fixBlock(d, plan) {
+  const fleet = plan.trucks.length > 1;
+  const need = (b) =>
+    [b.massShort > 0 ? `+${num(b.massShort)} кг грузоподъёмности` : '', b.timeShort > 0 ? `+${num(b.timeShort)} мин` : '']
+      .filter(Boolean)
+      .join(' и ');
+  const lines = d.blockers
+    .map((b, i) => {
+      if (b.locked) return '';
+      const best = d.fix && d.fix.index === i;
+      return `<div class="fix-line${best ? ' is-best' : ''}">
+        <span>Чтобы добавить ${esc(d.id)} в рейс ${truckLabel(i)}: нужно ещё <b>${esc(need(b))}</b></span>
+        <button class="light-btn small-btn" data-action="try-fix" data-point="${esc(d.id)}" data-truck-index="${i}" title="Поднять лимиты ${truckLabel(i)} на дефицит и сравнить новый план с текущим, не применяя">${icon('grid')} Проверить</button>
+      </div>`;
+    })
+    .join('');
+  if (!lines) return '';
+  return `<div class="fix-block"><div class="eyebrow">Что изменить, чтобы забрать${fleet ? ' · относительно остатка каждой машины' : ''}</div>${lines}</div>`;
+}
+
 function summary(d, fleet) {
   const words = (b) => {
     if (b.locked) return 'лимит превышен';
-    if (b.massShort > 0 && b.timeShort > 0) return 'ни по массе, ни по времени';
+    if (b.massShort > 0 && b.timeShort > 0) return `ни по массе, ни по времени (не хватает ${num(b.massShort)} кг и ${num(b.timeShort)} мин)`;
     if (b.massShort > 0) return `мешает лимит массы (не хватает ${num(b.massShort)} кг)`;
     if (b.timeShort > 0) return `мешает лимит времени (не хватает ${num(b.timeShort)} мин)`;
     return 'помещается';
@@ -605,6 +679,203 @@ function moreUrgent(more, fleet) {
     <div class="eyebrow" style="margin-bottom:2px">Почему не ${more.target} ${urgentWord(more.target)} из свободных</div>
     ${sets}
     ${fleet ? '<p class="muted small" style="margin:6px 0 0">Для каждого набора показано распределение по машинам с наименьшим превышением.</p>' : ''}
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ три ответа смены */
+
+/** Сразу при открытии: кто что забирает, какая срочная точка остаётся и что изменить, чтобы её забрать. */
+function answers(plan) {
+  const fleet = plan.trucks.length > 1;
+  const who = plan.trucks
+    .map((t) => {
+      const ids = [...t.completed.map((c) => `${esc(c.id)}✓`), ...t.planned.map((p) => esc(p.id))];
+      return `<div><span class="truck-badge" style="--truck:${truckVar(t.index)}">${truckLabel(t.index)}</span>
+        <b>${ids.length ? ids.join(' + ') : 'без заездов'}</b> <span class="muted">${num(t.usedMass)} кг · ${num(t.usedTime)} мин</span></div>`;
+    })
+    .join('');
+  const left = plan.deferred.filter((d) => d.urgent);
+  const leftText = left.length
+    ? left.map((d) => `<b>${esc(d.id)}</b> ${esc(d.name || '')} · ${num(d.fill)} %`).join('<br>')
+    : '<span class="ok-text">нет — все свободные срочные точки в плане</span>';
+  const first = left.find((d) => d.fix);
+  const fixText = first
+    ? `${fleet ? `${truckLabel(first.fix.index)}: ` : 'Лимит: '}<b>${[first.fix.massShort > 0 ? `+${num(first.fix.massShort)} кг` : '', first.fix.timeShort > 0 ? `+${num(first.fix.timeShort)} мин` : ''].filter(Boolean).join(' и ')}</b> — чтобы забрать ${esc(first.id)}
+       <button class="light-btn small-btn" data-action="try-fix" data-point="${esc(first.id)}" data-truck-index="${first.fix.index}">${icon('grid')} Проверить</button>`
+    : left.length
+      ? 'новые заезды запрещены: лимит ниже уже выполненного'
+      : '<span class="muted">ничего — срочные вывозятся полностью</span>';
+  return `<div class="answers">
+    <div class="ans"><div class="ans-q">Кто что забирает</div>${who}</div>
+    <div class="ans${left.length ? ' is-alert' : ''}"><div class="ans-q">Срочная остаётся</div><div>${leftText}</div></div>
+    <div class="ans"><div class="ans-q">Что изменить, чтобы забрать</div><div>${fixText}</div></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ данные расчёта */
+
+/** По каким данным рассчитан план на экране — особенно важно, пока ввод не исправлен. */
+export function basisLine(state) {
+  const c = state.committed;
+  if (!c) return '';
+  const stale = state.dirty || state.errors.length > 0;
+  const trucks = c.trucks.map((t, i) => `${truckLabel(i)} ${num(t.massLimit)} кг / ${num(t.timeLimit)} мин`).join(' · ');
+  const done = c.completed.length
+    ? ` · выполнено: ${c.completed.map((x) => `${esc(x.pointId)}·${truckLabel(c.trucks.findIndex((t) => t.id === x.truckId))}`).join(', ')}`
+    : '';
+  const rows = c.points
+    .map((p) => `<span>${esc(p.id)} ${num(p.fill)} % · ${num(p.mass)} кг · ${num(p.time)} мин</span>`)
+    .join('');
+  return `<details class="basis${stale ? ' is-stale' : ''}">
+    <summary>${icon(stale ? 'alert' : 'info')}<span>${
+      stale ? '<b>Показан последний корректный план.</b> Рассчитан по данным' : 'План рассчитан по данным'
+    }${state.lastCalcAt ? ` на ${time(state.lastCalcAt)}` : ''}: ${trucks}, ${c.points.length} ${pointWord(c.points.length)}${done}</span></summary>
+    <div class="basis-rows">${rows}</div>
+  </details>`;
+}
+
+/** Раскрытие итога: из каких строк сложилось число. */
+function breakdownPanel(state) {
+  const plan = state.plan;
+  const key = state.breakdown;
+  const fleet = plan.trucks.length > 1;
+  const rows = plan.trucks.flatMap((t) => [
+    ...t.completed.map((c) => ({ ...c, truck: t.index, status: 'выполнено' })),
+    ...t.planned.map((p) => ({ ...p, truck: t.index, status: 'в плане' })),
+  ]);
+  const shown = key === 'urgent' ? rows.filter((r) => r.urgent) : rows;
+  const deferred = key === 'points' ? plan.deferred : [];
+  const titles = {
+    urgent: `Срочные точки: ${plan.totals.urgent} из ${plan.totals.urgentInShift}`,
+    mass: `Масса: ${num(plan.totals.mass)} кг`,
+    time: `Время заездов: ${num(plan.totals.time)} мин`,
+    points: `Точки: ${plan.totals.points} из ${plan.totals.pointsInShift}`,
+  };
+  const col = (k) => (k === key ? ' is-key' : '');
+  const sumMass = shown.reduce((a, r) => a + r.mass, 0);
+  const sumTime = shown.reduce((a, r) => a + r.time, 0);
+  const body = shown
+    .map(
+      (r) => `<tr data-point="${esc(r.id)}">
+        <td><b>${esc(r.id)}</b> ${esc(r.name || '')}</td>
+        ${fleet ? `<td><span class="truck-badge" style="--truck:${truckVar(r.truck)};height:18px;min-width:24px;font-size:11px">${truckLabel(r.truck)}</span></td>` : ''}
+        <td>${r.status}</td>
+        <td class="r${col('urgent')}">${num(r.fill)} %${r.urgent ? ' · <span class="urg">срочная</span>' : ''}</td>
+        <td class="r${col('mass')}">${num(r.mass)} кг</td>
+        <td class="r${col('time')}">${num(r.time)} мин</td>
+      </tr>`,
+    )
+    .join('');
+  const deferredRows = deferred
+    .map(
+      (d) => `<tr class="is-out" data-point="${esc(d.id)}"><td><b>${esc(d.id)}</b> ${esc(d.name || '')}</td>${fleet ? '<td>—</td>' : ''}
+        <td>отложена — не входит в итог</td><td class="r">${num(d.fill)} %</td><td class="r">${num(d.mass)} кг</td><td class="r">${num(d.time)} мин</td></tr>`,
+    )
+    .join('');
+  const total = {
+    urgent: `${shown.length} ${urgentWord(shown.length)}`,
+    mass: `${shown.map((r) => num(r.mass)).join(' + ') || '0'} = <b>${num(sumMass)} кг</b>`,
+    time: `${shown.map((r) => num(r.time)).join(' + ') || '0'} = <b>${num(sumTime)} мин</b>`,
+    points: `${shown.length} ${pointWord(shown.length)} в плане и истории`,
+  }[key];
+  return `<section class="breakdown" aria-live="polite">
+    <div class="section-title"><h3>${esc(titles[key])} — из каких строк</h3>
+      <button class="row-action" data-action="breakdown" data-key="${key}" title="Свернуть" aria-label="Свернуть">${icon('x')}</button></div>
+    <table class="data-table compact">
+      <thead><tr><th>Точка</th>${fleet ? '<th>Машина</th>' : ''}<th>Статус</th><th class="r${col('urgent')}">Заполнение</th><th class="r${col('mass')}">Партия</th><th class="r${col('time')}">Заезд</th></tr></thead>
+      <tbody>${body || `<tr><td colspan="${fleet ? 6 : 5}" class="muted">Строк нет — итог равен нулю.</td></tr>`}${deferredRows}</tbody>
+      <tfoot><tr><td colspan="${fleet ? 6 : 5}">Итого: ${total}</td></tr></tfoot>
+    </table>
+  </section>`;
+}
+
+/** Короткая сводка последнего пересчёта: что выпало, что добавилось, что ушло в историю. */
+function changeSummary(state) {
+  const d = state.showDelta ? state.lastDiff : null;
+  if (!d) return '';
+  const f = d.fleet;
+  const parts = [];
+  if (f.completed.length) parts.push(`<span class="chg done">${icon('check')} выполнено: <b>${f.completed.map(esc).join(', ')}</b> — в истории</span>`);
+  if (f.undone.length) parts.push(`<span class="chg">${icon('undo')} отметка снята: <b>${f.undone.map(esc).join(', ')}</b></span>`);
+  if (f.dropped.length) parts.push(`<span class="chg out">${icon('x')} выпала: <b>${f.dropped.map(esc).join(', ')}</b></span>`);
+  if (f.added.length) parts.push(`<span class="chg in">${icon('plus')} добавилась: <b>${f.added.map(esc).join(', ')}</b></span>`);
+  if (f.moved.length) parts.push(`<span class="chg">${icon('arrow')} перенесена: <b>${f.moved.map((m) => `${esc(m.id)} ${truckLabel(m.from)}→${truckLabel(m.to)}`).join(', ')}</b></span>`);
+  if (!parts.length) parts.push('<span class="chg">состав рейсов не изменился</span>');
+  return `<div class="change-summary"><span class="eyebrow">После пересчёта</span>${parts.join('')}</div>`;
+}
+
+/* ------------------------------------------------------------------ сравнить с текущим планом */
+
+export function renderWhatIf(state) {
+  const w = state.whatIf;
+  const cur = state.plan;
+  const next = w.plan;
+  const f = w.diff?.fleet ?? { dropped: [], added: [], moved: [], completed: [], undone: [] };
+  const done = new Set(cur.trucks.flatMap((t) => t.completed.map((c) => c.id)));
+  const chip = (id, cls, i, title = '') =>
+    `<span class="chip ${cls}" style="--truck:${truckVar(i)}" ${title ? `title="${esc(title)}"` : ''}>${esc(id)}</span>`;
+  const column = (plan, side) =>
+    plan.trucks
+      .map((t, i) => {
+        const items = [
+          ...t.completed.map((c) => chip(`${c.id}✓`, 'done', i, 'выполнено — сохраняется')),
+          ...t.planned.map((p) => {
+            const moved = f.moved.find((m) => m.id === p.id);
+            let cls = '';
+            if (side === 'cur' && f.dropped.includes(p.id)) cls = 'is-out';
+            if (side === 'next' && f.added.includes(p.id)) cls = 'is-in';
+            if (moved) cls = 'is-moved';
+            return chip(p.id, cls, i);
+          }),
+        ];
+        const rm = t.remainingMass;
+        const rt = t.remainingTime;
+        return `<div class="wi-truck">
+          <span class="truck-badge" style="--truck:${truckVar(i)}">${truckLabel(i)}</span>
+          <div class="wi-stops">${items.join('') || '<span class="chip empty">без заездов</span>'}</div>
+          <div class="wi-load">${num(t.usedMass)} / ${num(t.massLimit)} кг · ${num(t.usedTime)} / ${num(t.timeLimit)} мин
+            <small>${t.locked ? '<b class="bad">превышение — заезды запрещены</b>' : `остаток ${num(rm)} кг · ${num(rt)} мин`}</small></div>
+        </div>`;
+      })
+      .join('');
+  const totals = (plan) =>
+    `<div class="wi-totals"><b>${plan.totals.urgent}</b> ${urgentWord(plan.totals.urgent)} · <b>${num(plan.totals.mass)}</b> кг · <b>${num(plan.totals.time)}</b> мин</div>`;
+  const dl = w.diff?.delta ?? { urgent: 0, mass: 0, time: 0 };
+  const sg = (v, unit, invert = false) => {
+    if (!v) return `<span class="delta-flat">±0${unit}</span>`;
+    const good = invert ? v < 0 : v > 0;
+    return `<span class="delta ${good ? 'up' : 'down'}">${v > 0 ? '+' : '−'}${num(Math.abs(v))}${unit}</span>`;
+  };
+  const facts = [
+    f.dropped.length ? `<li class="out">${icon('x')} Выпадет: <b>${f.dropped.map(esc).join(', ')}</b></li>` : '',
+    f.added.length ? `<li class="in">${icon('plus')} Добавится: <b>${f.added.map(esc).join(', ')}</b></li>` : '',
+    f.moved.length ? `<li>${icon('arrow')} Перейдёт к другой машине: <b>${f.moved.map((m) => `${esc(m.id)} ${truckLabel(m.from)} → ${truckLabel(m.to)}`).join(', ')}</b></li>` : '',
+    done.size ? `<li class="done">${icon('lock')} Уже выполнено и сохраняется: <b>${[...done].map(esc).join(', ')}</b></li>` : '',
+    !f.dropped.length && !f.added.length && !f.moved.length ? `<li>${icon('check')} Состав рейсов не меняется</li>` : '',
+  ].join('');
+  const lockedNext = next.trucks.filter((t) => t.locked).map((t) => truckLabel(t.index));
+  return `<div class="whatif-backdrop">
+    <section class="whatif" role="dialog" aria-modal="true" aria-label="Сравнение с текущим планом">
+      <header class="wi-head">
+        <div><p class="eyebrow">Сравнить с текущим планом · изменения ещё не применены</p>
+          <h2>${esc(w.title)}</h2></div>
+        <button class="row-action" data-action="whatif-close" title="Закрыть (Esc)" aria-label="Закрыть">${icon('x')}</button>
+      </header>
+      <div class="wi-grid">
+        <div class="wi-col"><div class="wi-col-title">Действующий план</div>${column(cur, 'cur')}${totals(cur)}</div>
+        <div class="wi-arrow">${icon('arrow')}</div>
+        <div class="wi-col is-next"><div class="wi-col-title">Вариант${next.noFeasibleVisits ? ' · новых заездов нет' : ''}</div>${column(next, 'next')}${totals(next)}</div>
+      </div>
+      <div class="wi-effect">
+        <div class="wi-deltas"><span>Срочные ${sg(dl.urgent, '')}</span><span>Масса ${sg(dl.mass, ' кг')}</span><span>Время ${sg(dl.time, ' мин', true)}</span></div>
+        <ul class="wi-facts">${facts}</ul>
+        ${lockedNext.length ? `<p class="bad small">${icon('alert')} В варианте лимит ниже уже израсходованного: ${lockedNext.join(', ')} — новые заезды этой машине запрещены.</p>` : ''}
+      </div>
+      <footer class="wi-actions">
+        <button class="light-btn" data-action="whatif-revert">${icon('undo')} Вернуться к действующей смене</button>
+        <button class="primary" data-action="whatif-apply">${icon('check')} Применить вариант</button>
+      </footer>
+    </section>
   </div>`;
 }
 

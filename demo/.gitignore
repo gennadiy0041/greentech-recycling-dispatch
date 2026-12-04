@@ -1,0 +1,14 @@
+# Служебные файлы конвейера демо (пересоздаются командой npm run demo:all)
+output/**/.run/
+output/playwright/play-*.json
+
+# Remotion: зависимости и материал, который кладёт demo/edit/build-edit.mjs
+remotion/node_modules/
+remotion/public/take.mp4
+remotion/public/result-still.png
+
+# HyperFrames: шрифты Windows копируются при рендере и не распространяются; фрагмент записи пересоздаётся
+hyperframes/assets/fonts/
+hyperframes/assets/fragment.mp4
+hyperframes/renders/
+hyperframes/.hyperframes/

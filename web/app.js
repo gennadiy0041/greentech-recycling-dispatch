@@ -6,18 +6,23 @@ import {
   conditionsOf,
   decisionFunnel,
   diffPlans,
+  isCompleted,
   markCompleted,
+  parseNumber,
   planShift,
   undoCompleted,
+  updateCompleted,
   validateShift,
   whyNotMoreUrgent,
 } from '../src/core/index.js';
 import { bruteForce } from '../experiments/bruteforce.js';
-import { renderCommitBar, renderInputs, renderLog, renderPlan, renderVerdict } from './views/console.js';
+import { basisLine, renderCommitBar, renderInputs, renderLog, renderPlan, renderVerdict, renderWhatIf } from './views/console.js';
+import { renderDriver } from './views/driver.js';
 import { renderCompare } from './views/compare.js';
 import { renderChecks } from './views/checks.js';
 import { buildControlRuns } from '../src/checks/control-runs.js';
 import { binGlyph, esc, icon, num, truckLabel } from './lib/dom.js';
+import { startTour } from './tour.js';
 
 const STORAGE_KEY = 'greentech-dispatch/v2';
 const VERIFY_LIMIT = 200000; // до (k+1)^n вариантов сверяем план с полным перебором прямо в браузере
@@ -42,6 +47,11 @@ const state = {
   flash: new Set(),
   showDelta: false,
   compare: null,
+  lastDiff: null, // что изменилось при последнем пересчёте — для подсветки строк
+  breakdown: null, // какой итог раскрыт по строкам: urgent | mass | time | points
+  whatIf: null, // вариант «Сравнить с текущим планом» до применения
+  editFact: null, // выполненный заезд, факт которого правится
+  driverTruck: 0,
 };
 
 const $view = document.getElementById('view');
@@ -121,6 +131,9 @@ function recalc(title = 'Пересчёт плана', { kind = 'calc' } = {}) {
   state.showDelta = Boolean(state.prevPlan) && kind !== 'load';
   markFlash();
   const diff = diffPlans(state.prevPlan, state.plan);
+  state.lastDiff = kind === 'load' ? null : diff;
+  state.whatIf = null;
+  state.editFact = null;
   const noChanges = kind === 'calc' && prevShift && changes.length === 0;
   pushLog({
     kind: state.plan.trucks.some((t) => t.locked) ? 'warn' : kind === 'load' ? 'calc' : kind,
@@ -130,7 +143,7 @@ function recalc(title = 'Пересчёт плана', { kind = 'calc' } = {}) {
         : noChanges
           ? 'Повторный расчёт без изменений'
           : title === 'Пересчёт плана' && changes.length
-            ? `Пересчёт: ${changes[0].text.charAt(0).toLowerCase()}${changes[0].text.slice(1)}${changes.length > 1 ? ` и ещё ${changes.length - 1}` : ''}`
+            ? `Пересчёт: ${lowerFirstWord(changes[0].text)}${changes.length > 1 ? ` и ещё ${changes.length - 1}` : ''}`
             : title,
     changes,
     diff: kind === 'load' ? null : diff,
@@ -141,7 +154,14 @@ function recalc(title = 'Пересчёт плана', { kind = 'calc' } = {}) {
   state.draft = toDraft(checked.shift, state.draft);
   persist();
   render();
+  // Сигнал для тура «Пройти демо»: план пересчитан и экран уже перерисован.
+  document.dispatchEvent(new CustomEvent('dispatch:recalc', { detail: { kind } }));
   return true;
+}
+
+/** «Лимит массы…» → «лимит массы…», но «D: заполнение…» остаётся с ID точки как есть. */
+function lowerFirstWord(text) {
+  return /^[А-ЯЁ][а-яё]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text;
 }
 
 function explainFor(shift, plan) {
@@ -176,7 +196,7 @@ function markFlash() {
 function toDraft(shift, prevDraft) {
   return {
     name: shift.name,
-    source: prevDraft?.source ?? '',
+    source: prevDraft?.source ?? shift.source ?? '',
     trucks: shift.trucks.map((t) => ({ ...t })),
     points: shift.points.map((p) => ({ ...p })),
     completed: shift.completed.map((c) => ({ ...c })),
@@ -291,6 +311,13 @@ function refreshInputState() {
     verdict.classList.toggle('is-stale', state.dirty);
     verdict.innerHTML = renderVerdict(state);
   }
+  // Подпись «по каким данным рассчитан план» переключается в предупреждение, пока ввод не применён.
+  const basis = document.querySelector('.basis');
+  if (basis) {
+    const wasOpen = basis.open;
+    basis.outerHTML = basisLine(state);
+    if (wasOpen) document.querySelector('.basis')?.setAttribute('open', '');
+  }
 }
 
 function changedPaths() {
@@ -314,6 +341,17 @@ function changedPaths() {
 function complete(pointId, truckId) {
   if (state.dirty) {
     toast('Сначала пересчитайте план с новыми данными, затем отмечайте заезды.', 'error');
+    return;
+  }
+  // Повторный клик (или клик по устаревшей кнопке) не должен учесть груз второй раз.
+  if (isCompleted(state.committed, pointId)) {
+    toast(`${pointId} уже отмечена выполненной — груз учтён один раз.`);
+    return;
+  }
+  const planned = state.plan?.trucks.find((t) => t.id === truckId)?.planned.some((p) => p.id === pointId);
+  if (!planned) {
+    toast(`${pointId} не входит в текущий рейс этой машины — план уже изменился.`, 'error');
+    render();
     return;
   }
   const at = new Date().toISOString();
@@ -345,9 +383,91 @@ function recalcAfterHistory(title, kind) {
   state.lastCalcAt = new Date().toISOString();
   state.showDelta = true;
   markFlash();
-  pushLog({ kind, title, changes: [], diff: diffPlans(state.prevPlan, state.plan) });
+  state.lastDiff = diffPlans(state.prevPlan, state.plan);
+  state.whatIf = null;
+  state.editFact = null;
+  pushLog({ kind, title, changes: [], diff: state.lastDiff });
   persist();
   render();
+}
+
+/* --------------------------------------------------------------- факт заезда */
+
+function saveFact(pointId) {
+  const massEl = document.querySelector(`[data-fact="${CSS.escape(pointId)}:mass"]`);
+  const timeEl = document.querySelector(`[data-fact="${CSS.escape(pointId)}:time"]`);
+  const mass = parseNumber(massEl?.value);
+  const time = parseNumber(timeEl?.value);
+  const bad = [];
+  if (!(mass > 0)) bad.push('масса — число больше 0 кг');
+  if (!(time > 0)) bad.push('время — число больше 0 мин');
+  if (bad.length) {
+    toast(`Факт ${pointId}: ${bad.join('; ')}.`, 'error');
+    (mass > 0 ? timeEl : massEl)?.focus();
+    return;
+  }
+  const rec = state.committed.completed.find((c) => c.pointId === pointId);
+  if (!rec) return;
+  if (rec.mass === mass && rec.time === time) {
+    state.editFact = null;
+    render();
+    return;
+  }
+  const shift = updateCompleted(state.committed, pointId, { mass, time });
+  state.draft.completed = shift.completed.map((c) => ({ ...c }));
+  recalcAfterHistory(`Факт заезда ${pointId}: ${num(mass)} кг, ${num(time)} мин`, 'done');
+  toast(`Факт ${pointId} сохранён: ${num(mass)} кг, ${num(time)} мин. План пересчитан по остатку.`);
+}
+
+/* --------------------------------------------------------------- сравнить с текущим планом */
+
+function openWhatIf(title) {
+  const checked = validateShift(state.draft);
+  if (!checked.ok) {
+    refreshInputState();
+    toast('Вариант нельзя сравнить: исправьте ошибки ввода.', 'error');
+    return;
+  }
+  const plan = planShift(checked.shift, { algorithm: 'C' });
+  const changes = state.committed ? describeChanges(state.committed, checked.shift) : [];
+  state.whatIf = {
+    title: title ?? (changes.length ? changes.map((c) => c.text).join('; ') : 'Без изменений'),
+    shift: checked.shift,
+    plan,
+    changes,
+    diff: diffPlans(state.plan, plan),
+  };
+  render();
+  document.querySelector('.whatif [data-action="whatif-apply"]')?.focus();
+}
+
+function applyWhatIf() {
+  if (!state.whatIf) return;
+  const title = state.whatIf.changes.length ? undefined : 'Применён вариант';
+  state.whatIf = null;
+  recalc(title);
+}
+
+function revertWhatIf() {
+  state.whatIf = null;
+  state.draft = toDraft(state.committed, state.draft);
+  render();
+  refreshInputState();
+  toast('Возврат к действующей смене: черновик изменений отброшен.');
+}
+
+/** «Что изменить, чтобы забрать точку»: поднять лимиты машины на дефицит и показать вариант рядом. */
+function tryFix(pointId, truckIndex) {
+  const d = state.plan?.deferred.find((x) => x.id === pointId);
+  const b = d?.blockers[truckIndex];
+  if (!b) return;
+  state.draft = toDraft(state.committed, state.draft);
+  const t = state.draft.trucks[truckIndex];
+  t.massLimit = Math.round((Number(t.massLimit) + b.massShort) * 100) / 100;
+  t.timeLimit = Math.round((Number(t.timeLimit) + b.timeShort) * 100) / 100;
+  renderInputsOnly();
+  refreshInputState();
+  openWhatIf(`Чтобы забрать ${pointId}: ${truckLabel(truckIndex)} ${[b.massShort > 0 ? `+${num(b.massShort)} кг` : '', b.timeShort > 0 ? `+${num(b.timeShort)} мин` : ''].filter(Boolean).join(' и ')} к лимиту`);
 }
 
 function setFleet(count) {
@@ -483,8 +603,13 @@ function parseCsv(text) {
 
 function render() {
   document.querySelectorAll('.nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.view === state.view ? 'page' : 'false'));
+  document.body.dataset.view = state.view;
+  const overlay = document.getElementById('overlay');
+  if (overlay) overlay.innerHTML = state.whatIf ? renderWhatIf(state) : '';
   if (state.view === 'console') renderConsole();
-  else if (state.view === 'compare') {
+  else if (state.view === 'driver') {
+    $view.innerHTML = `<div class="page driver-page">${renderDriver(state)}</div>`;
+  } else if (state.view === 'compare') {
     $view.innerHTML = `<div class="page">${renderCompare(state)}</div>`;
   } else {
     $view.innerHTML = `<div class="page">${renderChecks(state)}</div>`;
@@ -557,6 +682,8 @@ function linkPoint(id, on) {
   document.querySelectorAll(`[data-point="${CSS.escape(id)}"]`).forEach((el) => el.classList.toggle('is-linked', on));
 }
 
+let lastHistoryClick = -Infinity;
+
 function bindEvents() {
   document.addEventListener('input', (e) => {
     if (e.target.matches('[data-path]')) onInput(e.target);
@@ -570,6 +697,21 @@ function bindEvents() {
     }
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.whatIf) {
+      state.whatIf = null;
+      render();
+      return;
+    }
+    if (e.key === 'Enter' && e.target.matches('input[data-fact]')) {
+      e.preventDefault();
+      saveFact(e.target.dataset.fact.split(':')[0]);
+      return;
+    }
+    if (e.key === 'Escape' && e.target.matches('input[data-fact]')) {
+      state.editFact = null;
+      render();
+      return;
+    }
     if (e.key === 'Enter' && e.target.matches('input[data-path]')) {
       e.preventDefault();
       recalc();
@@ -578,15 +720,51 @@ function bindEvents() {
   document.addEventListener('click', (e) => {
     const nav = e.target.closest('.nav button');
     if (nav) {
-      state.view = nav.dataset.view;
+      setView(nav.dataset.view);
+      return;
+    }
+    if (e.target.classList.contains('whatif-backdrop')) {
+      state.whatIf = null;
       render();
       return;
     }
     const el = e.target.closest('[data-action]');
-    if (!el) return;
+    if (!el || el.disabled) return;
     const a = el.dataset.action;
+    // Двойной клик: после отметки список перерисовывается, и второй клик попал бы в соседнюю
+    // кнопку («Отменить» или следующий заезд). Действия с историей принимаем не чаще раза в 0,7 с.
+    if (a === 'complete' || a === 'undo') {
+      const now = performance.now();
+      if (now - lastHistoryClick < 700) return;
+      lastHistoryClick = now;
+    }
     if (a === 'recalc') recalc();
-    else if (a === 'complete') complete(el.dataset.point, el.dataset.truck);
+    else if (a === 'complete') {
+      el.disabled = true;
+      complete(el.dataset.point, el.dataset.truck);
+    } else if (a === 'whatif') openWhatIf();
+    else if (a === 'whatif-apply') applyWhatIf();
+    else if (a === 'whatif-revert') revertWhatIf();
+    else if (a === 'whatif-close') {
+      state.whatIf = null;
+      render();
+    } else if (a === 'try-fix') tryFix(el.dataset.point, Number(el.dataset.truckIndex));
+    else if (a === 'breakdown') {
+      state.breakdown = state.breakdown === el.dataset.key ? null : el.dataset.key;
+      render();
+    } else if (a === 'fact-edit') {
+      state.editFact = el.dataset.point;
+      render();
+      document.querySelector(`[data-fact="${CSS.escape(el.dataset.point)}:mass"]`)?.select();
+    } else if (a === 'fact-save') saveFact(el.dataset.point);
+    else if (a === 'fact-cancel') {
+      state.editFact = null;
+      render();
+    } else if (a === 'driver-truck') {
+      state.driverTruck = Number(el.dataset.index);
+      history.replaceState(null, '', `#driver/${state.plan?.trucks[state.driverTruck]?.id ?? 'M1'}`);
+      render();
+    } else if (a === 'open-driver') setView('driver');
     else if (a === 'undo') undo(el.dataset.point);
     else if (a === 'fleet') setFleet(Number(el.dataset.count));
     else if (a === 'add-point') addPoint();
@@ -597,6 +775,7 @@ function bindEvents() {
     else if (a === 'focus') document.querySelector(`[data-path="${CSS.escape(el.dataset.path)}"]`)?.focus();
     else if (a === 'open-check') openScenario(el.dataset.check);
     else if (a === 'open-shift') openExperimentShift(el.dataset.shift, el.dataset.run);
+    else if (a === 'tour') startTour(tourApp);
   });
   let linked = null;
   document.addEventListener('mouseover', (e) => {
@@ -623,10 +802,44 @@ function bindEvents() {
   });
 }
 
+/* --------------------------------------------------------------- разделы */
+
+function setView(view) {
+  state.view = view;
+  if (view === 'driver') {
+    const id = state.plan?.trucks[state.driverTruck]?.id ?? 'M1';
+    history.replaceState(null, '', `#driver/${id}`);
+  } else {
+    history.replaceState(null, '', view === 'console' ? location.pathname + location.search : `#${view}`);
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+/** #driver/M2 — водитель открывает свою машину по ссылке; #compare, #checks — разделы. */
+function viewFromHash() {
+  const [view, truck] = location.hash.replace(/^#/, '').split('/');
+  if (!['driver', 'compare', 'checks'].includes(view)) return;
+  state.view = view;
+  if (view === 'driver' && truck) {
+    const i = state.committed?.trucks.findIndex((t) => t.id.toUpperCase() === truck.toUpperCase()) ?? -1;
+    if (i >= 0) state.driverTruck = i;
+  }
+}
+
 /* --------------------------------------------------------------- сценарии */
 
+// Тур «Пройти демо» (web/tour.js) открывает смену в диспетчерской с любого экрана.
+const tourApp = {
+  state,
+  openShift(key, reason) {
+    state.view = 'console';
+    loadPreset(key, { reason });
+  },
+};
+
 // Контрольные прогоны и смены эксперимента открываются прямо в диспетчерской.
-window.__dispatch = { state, loadPreset, recalc, complete, undo };
+window.__dispatch = { state, loadPreset, recalc, complete, undo, startTour: () => startTour(tourApp) };
 
 function openScenario(checkKey) {
   const check = state.checks?.find((c) => c.key === checkKey);
@@ -649,6 +862,7 @@ function openExperimentShift(shiftKey, run) {
   state.view = 'console';
   state.presetKey = null;
   state.draft = clone(r.input);
+  state.draft.source = `${r.title}. ${r.note ?? ''}`.trim();
   state.committed = null;
   state.plan = null;
   state.log = [];
@@ -709,8 +923,25 @@ async function start() {
       loadPreset(def);
     } else {
       if (state.presetKey) document.getElementById('preset').value = state.presetKey;
-      render();
     }
+    viewFromHash();
+    render();
+    window.addEventListener('hashchange', () => {
+      viewFromHash();
+      render();
+    });
+    // Смена изменена в другой вкладке (например, водитель отметил заезд в окне «Водитель»).
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STORAGE_KEY || state.dirty) return;
+      const prev = state.plan;
+      if (!restore()) return;
+      state.prevPlan = prev;
+      state.lastDiff = diffPlans(prev, state.plan);
+      state.showDelta = Boolean(prev);
+      markFlash();
+      render();
+      toast('Смена обновлена в другой вкладке: план пересчитан по сохранённым данным.');
+    });
   } catch (err) {
     $view.innerHTML = `<div class="page"><div class="page-inner"><h1>Не удалось загрузить данные</h1>
       <p>Откройте приложение через локальный сервер: <code>npm start</code> → http://localhost:5173. ${esc(err.message)}</p></div></div>`;

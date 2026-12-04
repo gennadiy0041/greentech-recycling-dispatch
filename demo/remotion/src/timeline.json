@@ -1,0 +1,275 @@
+{
+  "generatedFrom": "demo/output/playwright/take.json",
+  "recordedAt": "2026-12-04T21:54:17.041Z",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "durationInFrames": 1006,
+  "intro": {
+    "from": 0,
+    "duration": 108,
+    "eyebrow": "Вывоз вторсырья · Диспетчерская GreenTech",
+    "title": "Машина 2 задерживается на 10 минут — диспетчеру нужен новый план вывоза",
+    "sub": "IT Fest 2026 · Co-Pilot · кейс GreenTech"
+  },
+  "action": {
+    "from": 108,
+    "duration": 610,
+    "trimBefore": 31,
+    "camera": [
+      {
+        "frame": 0,
+        "s": 1,
+        "cx": 960,
+        "cy": 540
+      },
+      {
+        "frame": 132,
+        "s": 1,
+        "cx": 960,
+        "cy": 540
+      },
+      {
+        "frame": 153,
+        "s": 1.6,
+        "cx": 600,
+        "cy": 338
+      },
+      {
+        "frame": 257,
+        "s": 1.6,
+        "cx": 600,
+        "cy": 338
+      },
+      {
+        "frame": 281,
+        "s": 1,
+        "cx": 960,
+        "cy": 540
+      },
+      {
+        "frame": 299,
+        "s": 1,
+        "cx": 960,
+        "cy": 540
+      },
+      {
+        "frame": 323,
+        "s": 1.095,
+        "cx": 1043,
+        "cy": 493
+      },
+      {
+        "frame": 460,
+        "s": 1.095,
+        "cx": 1043,
+        "cy": 493
+      },
+      {
+        "frame": 483,
+        "s": 1,
+        "cx": 960,
+        "cy": 540
+      },
+      {
+        "frame": 548,
+        "s": 1,
+        "cx": 960,
+        "cy": 540
+      },
+      {
+        "frame": 572,
+        "s": 1.635,
+        "cx": 1092,
+        "cy": 750
+      },
+      {
+        "frame": 610,
+        "s": 1.635,
+        "cx": 1092,
+        "cy": 750
+      }
+    ]
+  },
+  "closeup": {
+    "from": 718,
+    "duration": 198,
+    "still": "result-still.png",
+    "box": {
+      "x": 80,
+      "y": 96,
+      "w": 1160,
+      "h": 860
+    },
+    "camera": [
+      {
+        "frame": 0,
+        "s": 1.02,
+        "cx": 1092,
+        "cy": 484
+      },
+      {
+        "frame": 21,
+        "s": 1.02,
+        "cx": 1092,
+        "cy": 484
+      },
+      {
+        "frame": 45,
+        "s": 1.534,
+        "cx": 980,
+        "cy": 348
+      },
+      {
+        "frame": 105,
+        "s": 1.534,
+        "cx": 980,
+        "cy": 348
+      },
+      {
+        "frame": 132,
+        "s": 1.169,
+        "cx": 1092,
+        "cy": 712
+      },
+      {
+        "frame": 198,
+        "s": 1.169,
+        "cx": 1092,
+        "cy": 712
+      }
+    ],
+    "eyebrow": "Результат пересчёта",
+    "stats": [
+      {
+        "at": 27,
+        "big": "2 из 3",
+        "label": "срочных точек вывозим",
+        "tone": "urgent"
+      },
+      {
+        "at": 51,
+        "big": "65 кг",
+        "label": "за 40 мин заездов",
+        "tone": "ink"
+      },
+      {
+        "at": 129,
+        "big": "М2: C + D",
+        "label": "35 / 45 кг · 25 / 25 мин",
+        "tone": "m2"
+      }
+    ],
+    "note": {
+      "at": 150,
+      "text": "Оптимальность подтверждена полным перебором: 81 вариант. Точка B отложена — причина видна в плане."
+    }
+  },
+  "outro": {
+    "from": 916,
+    "duration": 90,
+    "title": "Вывоз вторсырья · Диспетчерская GreenTech",
+    "sub": "План пересчитывается за секунду и объясняет, почему выбраны именно эти точки",
+    "vector": "Следующий шаг — диспетчерская для перевозчиков вторсырья в Казахстане",
+    "url": "gennadiy0041.github.io/greentech-recycling-dispatch"
+  },
+  "titles": [
+    {
+      "from": 117,
+      "to": 254,
+      "text": "Сейчас: М1 — A, М2 — B + C · 3 срочные из 3, 75 кг"
+    },
+    {
+      "from": 254,
+      "to": 402,
+      "text": "Машина 2 задерживается: лимит времени 35 → 25 мин, Enter"
+    },
+    {
+      "from": 402,
+      "to": 592,
+      "text": "План пересчитан: М2 — C + D · 2 срочные из 3, 65 кг"
+    },
+    {
+      "from": 652,
+      "to": 714,
+      "text": "Точка B отложена: ни М1, ни М2 не хватает ни массы, ни времени"
+    }
+  ],
+  "numbers": {
+    "fromLimit": "35",
+    "toLimit": "25",
+    "before": {
+      "plan": {
+        "М1": [
+          "A"
+        ],
+        "М2": [
+          "B",
+          "C"
+        ]
+      },
+      "urgent": {
+        "n": 3,
+        "of": 3
+      },
+      "mass": "75"
+    },
+    "after": {
+      "plan": {
+        "М1": [
+          "A"
+        ],
+        "М2": [
+          "C",
+          "D"
+        ]
+      },
+      "urgent": {
+        "n": 2,
+        "of": 3
+      },
+      "mass": "65",
+      "time": "40",
+      "m2mass": {
+        "used": "35",
+        "limit": "45"
+      },
+      "m2time": {
+        "used": "25",
+        "limit": "25"
+      },
+      "deferred": [
+        "B"
+      ]
+    },
+    "variants": "81",
+    "postponed": "B"
+  },
+  "srt": [
+    {
+      "from": 350,
+      "to": 3450,
+      "text": "Truck 2 is 10 minutes late — the dispatcher needs a new plan."
+    },
+    {
+      "from": 3900,
+      "to": 8458,
+      "text": "Current plan: Truck 1 takes A, Truck 2 takes B + C — 3 of 3 urgent points, 75 kg."
+    },
+    {
+      "from": 8458,
+      "to": 13405,
+      "text": "The dispatcher cuts Truck 2's time limit from 35 to 25 minutes and presses Enter."
+    },
+    {
+      "from": 13405,
+      "to": 23783,
+      "text": "Replanned instantly: Truck 2 takes C + D. Point B is postponed — no room left."
+    },
+    {
+      "from": 24233,
+      "to": 30383,
+      "text": "Result: 2 of 3 urgent points, 65 kg in 40 min — checked against all 81 options."
+    }
+  ]
+}

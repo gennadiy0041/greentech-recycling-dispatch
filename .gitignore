@@ -9,3 +9,5 @@ desktop.ini
 /.playwright-mcp/
 .claude/
 materials/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

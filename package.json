@@ -12,6 +12,13 @@
     "start": "node server.js",
     "test": "node --test",
     "experiment": "node experiments/run-experiment.js",
-    "check": "node --test && node experiments/run-experiment.js"
+    "check": "node --test && node experiments/run-experiment.js",
+    "demo:record": "node demo/playwright/record.mjs",
+    "demo:edit": "node demo/edit/build-edit.mjs",
+    "demo:render": "npm --prefix demo/remotion run render",
+    "demo:intro": "node demo/hyperframes/render-intro.mjs",
+    "demo:tour-check": "node demo/playwright/tour-check.mjs",
+    "demo:verify": "node demo/verify-output.mjs",
+    "demo:all": "node demo/make-all.mjs"
   }
 }

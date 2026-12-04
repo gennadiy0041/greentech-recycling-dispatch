@@ -6,6 +6,7 @@
     <title>Вывоз вторсырья · Диспетчерская</title>
     <meta name="description" content="Диспетчерская панель вывоза вторсырья: совместный план рейсов двух машин с объяснением выбора. IT Fest 2026, Co-Pilot, GreenTech." />
     <link rel="icon" href="web/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="web/vendor/driver.js/driver.css" />
     <link rel="stylesheet" href="web/styles.css" />
   </head>
   <body>
@@ -28,8 +29,13 @@
           <button data-view="console" aria-current="page">Диспетчерская</button>
           <button data-view="compare">Сравнение A · B · C</button>
           <button data-view="checks">Контрольные прогоны</button>
+          <button data-view="driver" class="nav-driver">Водитель</button>
         </nav>
         <div class="topbar-right">
+          <button class="icon-btn tour-btn" data-action="tour" title="Пошаговый тур: машина задерживается — вы меняете лимит, план пересчитывается">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l10.5 6.5L8 18.5z" /></svg>
+            <span class="lbl">Пройти демо</span>
+          </button>
           <label class="preset"><span class="preset-label">Смена</span>
             <select id="preset" aria-label="Загрузить смену"></select>
           </label>
@@ -50,6 +56,7 @@
       </header>
       <main id="view"></main>
     </div>
+    <div id="overlay"></div>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
     <script type="module" src="web/app.js"></script>
   </body>

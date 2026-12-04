@@ -1,0 +1,13 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "launchOptions": {
+      "channel": "msedge",
+      "headless": false,
+      "args": ["--force-device-scale-factor=0.8", "--window-position=0,0", "--window-size=1536,1260"]
+    },
+    "contextOptions": { "viewport": null, "locale": "ru-RU", "colorScheme": "light" }
+  },
+  "outputDir": "../../.playwright-cli",
+  "timeouts": { "action": 10000, "idle": 0 }
+}

@@ -1,7 +1,7 @@
 // Экран «Сравнение A · B · C»: три режима на текущей смене против независимого
 // полного перебора и итоги эксперимента 4 смены × 3 прогона (experiments/results).
 
-import { planShift, ALGORITHMS } from '../../src/core/index.js';
+import { planShift, ALGORITHMS, explainModeGap } from '../../src/core/index.js';
 import { bruteForce, verifyPlan } from '../../experiments/bruteforce.js';
 import { esc, icon, num, truckLabel, truckVar, urgentWord } from '../lib/dom.js';
 
@@ -90,7 +90,24 @@ function currentShift(state) {
             : ''
         }
       </tbody>
-    </table>`;
+    </table>
+    ${gapBlock(shift, rows)}`;
+}
+
+/** Почему раздельный режим B проиграл совместному C — из данных текущей смены. */
+function gapBlock(shift, rows) {
+  if (shift.trucks.length < 2) return '';
+  const b = rows.find((r) => r.key === 'B').plan;
+  const c = rows.find((r) => r.key === 'C').plan;
+  const g = explainModeGap(shift, b, c);
+  if (!g) {
+    return `<div class="card gap-card ok" style="margin:-14px 0 28px"><b>B и C дают одинаковый итог на этой смене.</b>
+      <span class="muted">Раздельное планирование проигрывает только там, где первая по очереди машина забирает точку, нужную другой.</span></div>`;
+  }
+  return `<div class="card gap-card" style="margin:-14px 0 28px">
+    <div class="section-title"><h3>Почему раздельный режим B проиграл</h3><span class="eyebrow">из данных этой смены</span></div>
+    <ol class="gap-lines">${g.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ol>
+  </div>`;
 }
 
 function gap(t, ref) {
