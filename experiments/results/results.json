@@ -1,0 +1,3435 @@
+{
+  "generatedAt": "2026-12-04T12:21:04.142Z",
+  "node": "22.17.1",
+  "summary": {
+    "runs": 12,
+    "modes": {
+      "A": {
+        "optimal": 5,
+        "violations": 0,
+        "duplicates": 0,
+        "lostUrgent": 3,
+        "lostMass": 50,
+        "medianMs": 0.009600000000091313
+      },
+      "B": {
+        "optimal": 6,
+        "violations": 0,
+        "duplicates": 0,
+        "lostUrgent": 4,
+        "lostMass": 17,
+        "medianMs": 0.01569999999992433
+      },
+      "C": {
+        "optimal": 12,
+        "violations": 0,
+        "duplicates": 0,
+        "lostUrgent": 0,
+        "lostMass": 0,
+        "medianMs": 0.012500000000045475
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "S1-R1",
+      "title": "S1 · ограничение по массе · исходная смена",
+      "shift": "S1",
+      "run": "R1",
+      "fixed": null,
+      "note": "Партии тяжёлые, время с запасом: в оптимуме обе машины загружены ровно до лимита массы (40 и 55 кг).",
+      "input": {
+        "key": "S1",
+        "name": "S1 · ограничение по массе",
+        "note": "Партии тяжёлые, время с запасом: в оптимуме обе машины загружены ровно до лимита массы (40 и 55 кг).",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 40,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 55,
+            "timeLimit": 28
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 92,
+            "mass": 25,
+            "time": 12
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 96,
+            "mass": 30,
+            "time": 14
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 1",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 35,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 70,
+            "mass": 15,
+            "time": 10
+          },
+          {
+            "id": "E",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 86,
+            "mass": 20,
+            "time": 11
+          },
+          {
+            "id": "F",
+            "name": "Мастерские",
+            "material": "Металл",
+            "fill": 45,
+            "mass": 10,
+            "time": 8
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 40,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 55,
+          "timeLimit": 28
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 95,
+        "time": 48,
+        "lists": [
+          [
+            "A",
+            "D"
+          ],
+          [
+            "C",
+            "E"
+          ]
+        ],
+        "optimalCount": 2,
+        "feasibleCount": 165,
+        "enumerated": 729,
+        "ms": 0.9560999999999922
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 90,
+          "time": 47,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "B",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -5,
+            "time": -1
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.015800000000012915,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 90,
+          "time": 41,
+          "lists": [
+            [
+              "C"
+            ],
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -5,
+            "time": -7
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.025100000000009004,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 95,
+          "time": 48,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "C",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "B"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.022799999999961074,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S1-R2",
+      "title": "S1 · ограничение по массе · лимит времени М2 −5 мин",
+      "shift": "S1",
+      "run": "R2",
+      "fixed": null,
+      "note": "Партии тяжёлые, время с запасом: в оптимуме обе машины загружены ровно до лимита массы (40 и 55 кг).",
+      "input": {
+        "key": "S1",
+        "name": "S1 · ограничение по массе",
+        "note": "Партии тяжёлые, время с запасом: в оптимуме обе машины загружены ровно до лимита массы (40 и 55 кг).",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 40,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 55,
+            "timeLimit": 23
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 92,
+            "mass": 25,
+            "time": 12
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 96,
+            "mass": 30,
+            "time": 14
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 1",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 35,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 70,
+            "mass": 15,
+            "time": 10
+          },
+          {
+            "id": "E",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 86,
+            "mass": 20,
+            "time": 11
+          },
+          {
+            "id": "F",
+            "name": "Мастерские",
+            "material": "Металл",
+            "fill": 45,
+            "mass": 10,
+            "time": 8
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 40,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 55,
+          "timeLimit": 23
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 85,
+        "time": 45,
+        "lists": [
+          [
+            "B",
+            "F"
+          ],
+          [
+            "A",
+            "E"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 125,
+        "enumerated": 729,
+        "ms": 0.9279999999999973
+      },
+      "modes": {
+        "A": {
+          "urgent": 2,
+          "mass": 80,
+          "time": 44,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "B",
+              "F"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C",
+            "E"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": -5,
+            "time": -1
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.02250000000003638,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 85,
+          "time": 45,
+          "lists": [
+            [
+              "B",
+              "F"
+            ],
+            [
+              "A",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.015699999999981173,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 85,
+          "time": 45,
+          "lists": [
+            [
+              "B",
+              "F"
+            ],
+            [
+              "A",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.01290000000000191,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S1-R3",
+      "title": "S1 · ограничение по массе · первый заезд плана C выполнен, лимит времени М2 −5 мин (A выполнена М1)",
+      "shift": "S1",
+      "run": "R3",
+      "fixed": {
+        "pointId": "A",
+        "truckId": "M1"
+      },
+      "note": "Партии тяжёлые, время с запасом: в оптимуме обе машины загружены ровно до лимита массы (40 и 55 кг).",
+      "input": {
+        "key": "S1",
+        "name": "S1 · ограничение по массе",
+        "note": "Партии тяжёлые, время с запасом: в оптимуме обе машины загружены ровно до лимита массы (40 и 55 кг).",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 40,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 55,
+            "timeLimit": 23
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 92,
+            "mass": 25,
+            "time": 12
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 96,
+            "mass": 30,
+            "time": 14
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 1",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 35,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 70,
+            "mass": 15,
+            "time": 10
+          },
+          {
+            "id": "E",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 86,
+            "mass": 20,
+            "time": 11
+          },
+          {
+            "id": "F",
+            "name": "Мастерские",
+            "material": "Металл",
+            "fill": 45,
+            "mass": 10,
+            "time": 8
+          }
+        ],
+        "completed": [
+          {
+            "pointId": "A",
+            "truckId": "M1",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 92,
+            "mass": 25,
+            "time": 12,
+            "at": "2026-12-05T10:00:00+05:00"
+          }
+        ]
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 40,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 55,
+          "timeLimit": 23
+        }
+      ],
+      "reference": {
+        "urgent": 2,
+        "mass": 85,
+        "time": 45,
+        "lists": [
+          [
+            "D"
+          ],
+          [
+            "C",
+            "F"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 25,
+        "enumerated": 243,
+        "ms": 0.09579999999994016
+      },
+      "modes": {
+        "A": {
+          "urgent": 2,
+          "mass": 80,
+          "time": 44,
+          "lists": [
+            [
+              "D"
+            ],
+            [
+              "B",
+              "F"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "C",
+            "E"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -5,
+            "time": -1
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.012700000000108957,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 85,
+          "time": 45,
+          "lists": [
+            [
+              "D"
+            ],
+            [
+              "C",
+              "F"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "B",
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0181999999999789,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 2,
+          "mass": 85,
+          "time": 45,
+          "lists": [
+            [
+              "D"
+            ],
+            [
+              "C",
+              "F"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "B",
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0119000000000824,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S2-R1",
+      "title": "S2 · ограничение по времени · исходная смена",
+      "shift": "S2",
+      "run": "R1",
+      "fixed": null,
+      "note": "Масса с большим запасом (по 100 кг), решает время: в оптимуме М1 занята ровно 30 из 30 мин, М2 — 45 из 45 мин.",
+      "input": {
+        "key": "S2",
+        "name": "S2 · ограничение по времени",
+        "note": "Масса с большим запасом (по 100 кг), решает время: в оптимуме М1 занята ровно 30 из 30 мин, М2 — 45 из 45 мин.",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 100,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 100,
+            "timeLimit": 45
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 3",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 12,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Технопарк",
+            "material": "Пластик",
+            "fill": 87,
+            "mass": 10,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 2",
+            "material": "Стекло",
+            "fill": 95,
+            "mass": 18,
+            "time": 25
+          },
+          {
+            "id": "D",
+            "name": "Лабораторный корпус",
+            "material": "Металл",
+            "fill": 60,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "E",
+            "name": "Кафе «Кампус»",
+            "material": "Пластик",
+            "fill": 89,
+            "mass": 8,
+            "time": 15
+          },
+          {
+            "id": "F",
+            "name": "Актовый зал",
+            "material": "Бумага",
+            "fill": 75,
+            "mass": 14,
+            "time": 12
+          },
+          {
+            "id": "G",
+            "name": "Стадион",
+            "material": "Пластик",
+            "fill": 30,
+            "mass": 20,
+            "time": 9
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 100,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 100,
+          "timeLimit": 45
+        }
+      ],
+      "reference": {
+        "urgent": 4,
+        "mass": 48,
+        "time": 75,
+        "lists": [
+          [
+            "A",
+            "E"
+          ],
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 507,
+        "enumerated": 2187,
+        "ms": 3.259999999999991
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 65,
+          "time": 70,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": 17,
+            "time": -5
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.011399999999980537,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 69,
+          "lists": [
+            [
+              "E",
+              "G"
+            ],
+            [
+              "A",
+              "B",
+              "D"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": 27,
+            "time": -6
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.02060000000005857,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 4,
+          "mass": 48,
+          "time": 75,
+          "lists": [
+            [
+              "A",
+              "E"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.012500000000045475,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S2-R2",
+      "title": "S2 · ограничение по времени · лимит времени М2 −5 мин",
+      "shift": "S2",
+      "run": "R2",
+      "fixed": null,
+      "note": "Масса с большим запасом (по 100 кг), решает время: в оптимуме М1 занята ровно 30 из 30 мин, М2 — 45 из 45 мин.",
+      "input": {
+        "key": "S2",
+        "name": "S2 · ограничение по времени",
+        "note": "Масса с большим запасом (по 100 кг), решает время: в оптимуме М1 занята ровно 30 из 30 мин, М2 — 45 из 45 мин.",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 100,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 100,
+            "timeLimit": 40
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 3",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 12,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Технопарк",
+            "material": "Пластик",
+            "fill": 87,
+            "mass": 10,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 2",
+            "material": "Стекло",
+            "fill": 95,
+            "mass": 18,
+            "time": 25
+          },
+          {
+            "id": "D",
+            "name": "Лабораторный корпус",
+            "material": "Металл",
+            "fill": 60,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "E",
+            "name": "Кафе «Кампус»",
+            "material": "Пластик",
+            "fill": 89,
+            "mass": 8,
+            "time": 15
+          },
+          {
+            "id": "F",
+            "name": "Актовый зал",
+            "material": "Бумага",
+            "fill": 75,
+            "mass": 14,
+            "time": 12
+          },
+          {
+            "id": "G",
+            "name": "Стадион",
+            "material": "Пластик",
+            "fill": 30,
+            "mass": 20,
+            "time": 9
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 100,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 100,
+          "timeLimit": 40
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 75,
+        "time": 69,
+        "lists": [
+          [
+            "A",
+            "E"
+          ],
+          [
+            "B",
+            "D",
+            "G"
+          ]
+        ],
+        "optimalCount": 3,
+        "feasibleCount": 427,
+        "enumerated": 2187,
+        "ms": 0.5833000000000084
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 55,
+          "time": 60,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "B",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -20,
+            "time": -9
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.009699999999952524,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 69,
+          "lists": [
+            [
+              "B",
+              "G"
+            ],
+            [
+              "A",
+              "D",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.01569999999992433,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 69,
+          "lists": [
+            [
+              "A",
+              "E"
+            ],
+            [
+              "B",
+              "D",
+              "G"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.03739999999993415,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S2-R3",
+      "title": "S2 · ограничение по времени · первый заезд плана C выполнен, лимит времени М2 −5 мин (A выполнена М1)",
+      "shift": "S2",
+      "run": "R3",
+      "fixed": {
+        "pointId": "A",
+        "truckId": "M1"
+      },
+      "note": "Масса с большим запасом (по 100 кг), решает время: в оптимуме М1 занята ровно 30 из 30 мин, М2 — 45 из 45 мин.",
+      "input": {
+        "key": "S2",
+        "name": "S2 · ограничение по времени",
+        "note": "Масса с большим запасом (по 100 кг), решает время: в оптимуме М1 занята ровно 30 из 30 мин, М2 — 45 из 45 мин.",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 100,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 100,
+            "timeLimit": 40
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 3",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 12,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Технопарк",
+            "material": "Пластик",
+            "fill": 87,
+            "mass": 10,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 2",
+            "material": "Стекло",
+            "fill": 95,
+            "mass": 18,
+            "time": 25
+          },
+          {
+            "id": "D",
+            "name": "Лабораторный корпус",
+            "material": "Металл",
+            "fill": 60,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "E",
+            "name": "Кафе «Кампус»",
+            "material": "Пластик",
+            "fill": 89,
+            "mass": 8,
+            "time": 15
+          },
+          {
+            "id": "F",
+            "name": "Актовый зал",
+            "material": "Бумага",
+            "fill": 75,
+            "mass": 14,
+            "time": 12
+          },
+          {
+            "id": "G",
+            "name": "Стадион",
+            "material": "Пластик",
+            "fill": 30,
+            "mass": 20,
+            "time": 9
+          }
+        ],
+        "completed": [
+          {
+            "pointId": "A",
+            "truckId": "M1",
+            "name": "Корпус 3",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 12,
+            "time": 15,
+            "at": "2026-12-05T10:00:00+05:00"
+          }
+        ]
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 100,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 100,
+          "timeLimit": 40
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 75,
+        "time": 69,
+        "lists": [
+          [
+            "E"
+          ],
+          [
+            "B",
+            "D",
+            "G"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 92,
+        "enumerated": 729,
+        "ms": 0.1772000000000844
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 55,
+          "time": 60,
+          "lists": [
+            [
+              "D"
+            ],
+            [
+              "B",
+              "E"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -20,
+            "time": -9
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.005400000000008731,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 63,
+          "time": 65,
+          "lists": [
+            [
+              "D"
+            ],
+            [
+              "C",
+              "E"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "B"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -12,
+            "time": -4
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.010199999999940701,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 69,
+          "lists": [
+            [
+              "E"
+            ],
+            [
+              "B",
+              "D",
+              "G"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.012600000000020373,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S3-R1",
+      "title": "S3 · точное заполнение машин · исходная смена",
+      "shift": "S3",
+      "run": "R1",
+      "fixed": null,
+      "note": "Оптимум заполняет М1 ровно по массе (30 из 30 кг), М2 — ровно по времени (45 из 45 мин). Граница срочности: A — ровно 85 % (срочная), D — 84 % (нет).",
+      "input": {
+        "key": "S3",
+        "name": "S3 · точное заполнение машин",
+        "note": "Оптимум заполняет М1 ровно по массе (30 из 30 кг), М2 — ровно по времени (45 из 45 мин). Граница срочности: A — ровно 85 % (срочная), D — 84 % (нет).",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 30,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 45
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 85,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 99,
+            "mass": 15,
+            "time": 10
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 1",
+            "material": "Стекло",
+            "fill": 91,
+            "mass": 25,
+            "time": 20
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 84,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "E",
+            "name": "Медпункт",
+            "material": "Другое",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 30,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 45
+        }
+      ],
+      "reference": {
+        "urgent": 4,
+        "mass": 65,
+        "time": 70,
+        "lists": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "E"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 92,
+        "enumerated": 243,
+        "ms": 0.06799999999998363
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": 5,
+            "time": -10
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0048000000001593435,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": 5,
+            "time": -10
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.012899999999945067,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 4,
+          "mass": 65,
+          "time": 70,
+          "lists": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "C",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.010600000000067666,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S3-R2",
+      "title": "S3 · точное заполнение машин · лимит времени М2 −5 мин",
+      "shift": "S3",
+      "run": "R2",
+      "fixed": null,
+      "note": "Оптимум заполняет М1 ровно по массе (30 из 30 кг), М2 — ровно по времени (45 из 45 мин). Граница срочности: A — ровно 85 % (срочная), D — 84 % (нет).",
+      "input": {
+        "key": "S3",
+        "name": "S3 · точное заполнение машин",
+        "note": "Оптимум заполняет М1 ровно по массе (30 из 30 кг), М2 — ровно по времени (45 из 45 мин). Граница срочности: A — ровно 85 % (срочная), D — 84 % (нет).",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 30,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 40
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 85,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 99,
+            "mass": 15,
+            "time": 10
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 1",
+            "material": "Стекло",
+            "fill": 91,
+            "mass": 25,
+            "time": 20
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 84,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "E",
+            "name": "Медпункт",
+            "material": "Другое",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 30,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 40
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 70,
+        "time": 60,
+        "lists": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ],
+        "optimalCount": 3,
+        "feasibleCount": 85,
+        "enumerated": 243,
+        "ms": 0.06480000000010477
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.004900000000134241,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "A",
+              "D"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.013099999999894862,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "A",
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0181999999999789,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S3-R3",
+      "title": "S3 · точное заполнение машин · первый заезд плана C выполнен, лимит времени М2 −5 мин (A выполнена М1)",
+      "shift": "S3",
+      "run": "R3",
+      "fixed": {
+        "pointId": "A",
+        "truckId": "M1"
+      },
+      "note": "Оптимум заполняет М1 ровно по массе (30 из 30 кг), М2 — ровно по времени (45 из 45 мин). Граница срочности: A — ровно 85 % (срочная), D — 84 % (нет).",
+      "input": {
+        "key": "S3",
+        "name": "S3 · точное заполнение машин",
+        "note": "Оптимум заполняет М1 ровно по массе (30 из 30 кг), М2 — ровно по времени (45 из 45 мин). Граница срочности: A — ровно 85 % (срочная), D — 84 % (нет).",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 30,
+            "timeLimit": 30
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 40
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 85,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 99,
+            "mass": 15,
+            "time": 10
+          },
+          {
+            "id": "C",
+            "name": "Общежитие 1",
+            "material": "Стекло",
+            "fill": 91,
+            "mass": 25,
+            "time": 20
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 84,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "E",
+            "name": "Медпункт",
+            "material": "Другое",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          }
+        ],
+        "completed": [
+          {
+            "pointId": "A",
+            "truckId": "M1",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 85,
+            "mass": 15,
+            "time": 15,
+            "at": "2026-12-05T10:00:00+05:00"
+          }
+        ]
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 30,
+          "timeLimit": 30
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 40
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 70,
+        "time": 60,
+        "lists": [
+          [
+            "B"
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ],
+        "optimalCount": 2,
+        "feasibleCount": 22,
+        "enumerated": 81,
+        "ms": 0.01999999999998181
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.004599999999982174,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "D"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.008700000000089858,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 70,
+          "time": 60,
+          "lists": [
+            [
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "E"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.008800000000064756,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S4-R1",
+      "title": "S4 · точка недоступна обеим машинам · исходная смена",
+      "shift": "S4",
+      "run": "R1",
+      "fixed": null,
+      "note": "A (60 кг) не помещается ни в одну машину по массе, F (50 мин) — ни в одну по времени. Обе срочные — их пропуск неизбежен и объясняется лимитом.",
+      "input": {
+        "key": "S4",
+        "name": "S4 · точка недоступна обеим машинам",
+        "note": "A (60 кг) не помещается ни в одну машину по массе, F (50 мин) — ни в одну по времени. Обе срочные — их пропуск неизбежен и объясняется лимитом.",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 15,
+            "timeLimit": 15
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 40
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Склад",
+            "material": "Металл",
+            "fill": 98,
+            "mass": 60,
+            "time": 20
+          },
+          {
+            "id": "B",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "C",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 92,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "D",
+            "name": "Лаборатория",
+            "material": "Стекло",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          },
+          {
+            "id": "E",
+            "name": "Корпус 4",
+            "material": "Бумага",
+            "fill": 50,
+            "mass": 5,
+            "time": 5
+          },
+          {
+            "id": "F",
+            "name": "Гараж",
+            "material": "Металл",
+            "fill": 95,
+            "mass": 20,
+            "time": 50
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 15,
+          "timeLimit": 15
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 40
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 55,
+        "time": 55,
+        "lists": [
+          [
+            "B"
+          ],
+          [
+            "C",
+            "D",
+            "E"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 27,
+        "enumerated": 729,
+        "ms": 0.1617999999998574
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 55,
+          "time": 55,
+          "lists": [
+            [
+              "B"
+            ],
+            [
+              "C",
+              "D",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.005200000000058935,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 45,
+          "time": 30,
+          "lists": [
+            [
+              "E"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "D",
+            "F"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": -10,
+            "time": -25
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.00959999999986394,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 55,
+          "time": 55,
+          "lists": [
+            [
+              "B"
+            ],
+            [
+              "C",
+              "D",
+              "E"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0061000000000603904,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S4-R2",
+      "title": "S4 · точка недоступна обеим машинам · лимит времени М2 −5 мин",
+      "shift": "S4",
+      "run": "R2",
+      "fixed": null,
+      "note": "A (60 кг) не помещается ни в одну машину по массе, F (50 мин) — ни в одну по времени. Обе срочные — их пропуск неизбежен и объясняется лимитом.",
+      "input": {
+        "key": "S4",
+        "name": "S4 · точка недоступна обеим машинам",
+        "note": "A (60 кг) не помещается ни в одну машину по массе, F (50 мин) — ни в одну по времени. Обе срочные — их пропуск неизбежен и объясняется лимитом.",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 15,
+            "timeLimit": 15
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 35
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Склад",
+            "material": "Металл",
+            "fill": 98,
+            "mass": 60,
+            "time": 20
+          },
+          {
+            "id": "B",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "C",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 92,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "D",
+            "name": "Лаборатория",
+            "material": "Стекло",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          },
+          {
+            "id": "E",
+            "name": "Корпус 4",
+            "material": "Бумага",
+            "fill": 50,
+            "mass": 5,
+            "time": 5
+          },
+          {
+            "id": "F",
+            "name": "Гараж",
+            "material": "Металл",
+            "fill": 95,
+            "mass": 20,
+            "time": 50
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 15,
+          "timeLimit": 15
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 35
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 50,
+        "time": 50,
+        "lists": [
+          [
+            "B"
+          ],
+          [
+            "C",
+            "D"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 23,
+        "enumerated": 729,
+        "ms": 0.16589999999996508
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.005100000000084037,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 45,
+          "time": 30,
+          "lists": [
+            [
+              "E"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "D",
+            "F"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": -5,
+            "time": -20
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.009499999999889042,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [
+              "B"
+            ],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.006200000000035288,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "S4-R3",
+      "title": "S4 · точка недоступна обеим машинам · первый заезд плана C выполнен, лимит времени М2 −5 мин (B выполнена М1)",
+      "shift": "S4",
+      "run": "R3",
+      "fixed": {
+        "pointId": "B",
+        "truckId": "M1"
+      },
+      "note": "A (60 кг) не помещается ни в одну машину по массе, F (50 мин) — ни в одну по времени. Обе срочные — их пропуск неизбежен и объясняется лимитом.",
+      "input": {
+        "key": "S4",
+        "name": "S4 · точка недоступна обеим машинам",
+        "note": "A (60 кг) не помещается ни в одну машину по массе, F (50 мин) — ни в одну по времени. Обе срочные — их пропуск неизбежен и объясняется лимитом.",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 15,
+            "timeLimit": 15
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 35
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Склад",
+            "material": "Металл",
+            "fill": 98,
+            "mass": 60,
+            "time": 20
+          },
+          {
+            "id": "B",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "C",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 92,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "D",
+            "name": "Лаборатория",
+            "material": "Стекло",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          },
+          {
+            "id": "E",
+            "name": "Корпус 4",
+            "material": "Бумага",
+            "fill": 50,
+            "mass": 5,
+            "time": 5
+          },
+          {
+            "id": "F",
+            "name": "Гараж",
+            "material": "Металл",
+            "fill": 95,
+            "mass": 20,
+            "time": 50
+          }
+        ],
+        "completed": [
+          {
+            "pointId": "B",
+            "truckId": "M1",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 15,
+            "time": 15,
+            "at": "2026-12-05T10:00:00+05:00"
+          }
+        ]
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 15,
+          "timeLimit": 15
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 35
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 50,
+        "time": 50,
+        "lists": [
+          [],
+          [
+            "C",
+            "D"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 7,
+        "enumerated": 243,
+        "ms": 0.0500000000001819
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "B"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.009600000000091313,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "B"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.018000000000029104,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "B"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "A",
+            "F"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.007599999999911233,
+          "repeats": 2000
+        }
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "K1",
+      "title": "стр. 12 · одна машина 45 кг / 35 мин: порядок A, B, C, D против оптимума",
+      "input": {
+        "name": "Испытание 45 кг / 35 мин",
+        "source": "Задание GreenTech, стр. 12: базовый порядок A, B, C, D даёт A+D, улучшенный план — B+C",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 45,
+            "timeLimit": 35
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 30,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 95,
+            "mass": 20,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 25,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 60,
+            "mass": 10,
+            "time": 10
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 45,
+          "timeLimit": 35
+        }
+      ],
+      "reference": {
+        "urgent": 2,
+        "mass": 45,
+        "time": 35,
+        "lists": [
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 9,
+        "enumerated": 16,
+        "ms": 0.004200000000309956
+      },
+      "modes": {
+        "A": {
+          "urgent": 1,
+          "mass": 40,
+          "time": 25,
+          "lists": [
+            [
+              "A",
+              "D"
+            ]
+          ],
+          "completed": [
+            []
+          ],
+          "deferredUrgent": [
+            "B",
+            "C"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": -5,
+            "time": -10
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0037999999999556167,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 45,
+          "time": 35,
+          "lists": [
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            []
+          ],
+          "deferredUrgent": [
+            "A"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.006199999999807915,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 2,
+          "mass": 45,
+          "time": 35,
+          "lists": [
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            []
+          ],
+          "deferredUrgent": [
+            "A"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0061000000000603904,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "K2",
+      "title": "стр. 12 · одна машина 50 кг / 35 мин: смена, где оба способа равны",
+      "input": {
+        "name": "Контрольная смена · одна машина",
+        "source": "Задание GreenTech, стр. 11–12: точки A–D, лимиты 50 кг и 35 минут",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 50,
+            "timeLimit": 35
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 30,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 95,
+            "mass": 20,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 25,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 60,
+            "mass": 10,
+            "time": 10
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 50,
+          "timeLimit": 35
+        }
+      ],
+      "reference": {
+        "urgent": 2,
+        "mass": 50,
+        "time": 35,
+        "lists": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 10,
+        "enumerated": 16,
+        "ms": 0.004200000000309956
+      },
+      "modes": {
+        "A": {
+          "urgent": 2,
+          "mass": 50,
+          "time": 35,
+          "lists": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "completed": [
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0037999999999556167,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 50,
+          "time": 35,
+          "lists": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "completed": [
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.005000000000109139,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 2,
+          "mass": 50,
+          "time": 35,
+          "lists": [
+            [
+              "A",
+              "B"
+            ]
+          ],
+          "completed": [
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.004900000000361615,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "K3",
+      "title": "стр. 13 · контрольная смена двух машин (30/20 и 45/35)",
+      "input": {
+        "name": "Контрольная смена · две машины",
+        "source": "Задание GreenTech, стр. 13: М1 — 30 кг и 20 мин, М2 — 45 кг и 35 мин",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 30,
+            "timeLimit": 20
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 45,
+            "timeLimit": 35
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 30,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 95,
+            "mass": 20,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 25,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 60,
+            "mass": 10,
+            "time": 10
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 30,
+          "timeLimit": 20
+        },
+        {
+          "id": "M2",
+          "massLimit": 45,
+          "timeLimit": 35
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 75,
+        "time": 50,
+        "lists": [
+          [
+            "A"
+          ],
+          [
+            "B",
+            "C"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 33,
+        "enumerated": 81,
+        "ms": 0.01999999999998181
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 50,
+          "lists": [
+            [
+              "A"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.004100000000107684,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 50,
+          "lists": [
+            [
+              "A"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.01110000000016953,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 75,
+          "time": 50,
+          "lists": [
+            [
+              "A"
+            ],
+            [
+              "B",
+              "C"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0059000000001105946,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "K4",
+      "title": "стр. 13 · поломка после старта: A выполнена М1, лимит М2 35 → 25 мин",
+      "input": {
+        "name": "Контрольная смена · две машины",
+        "source": "Задание GreenTech, стр. 13: М1 — 30 кг и 20 мин, М2 — 45 кг и 35 мин",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 30,
+            "timeLimit": 20
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 45,
+            "timeLimit": 25
+          }
+        ],
+        "points": [
+          {
+            "id": "A",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 30,
+            "time": 15
+          },
+          {
+            "id": "B",
+            "name": "Столовая",
+            "material": "Пластик",
+            "fill": 95,
+            "mass": 20,
+            "time": 20
+          },
+          {
+            "id": "C",
+            "name": "Общежитие",
+            "material": "Стекло",
+            "fill": 88,
+            "mass": 25,
+            "time": 15
+          },
+          {
+            "id": "D",
+            "name": "Корпус 2",
+            "material": "Бумага",
+            "fill": 60,
+            "mass": 10,
+            "time": 10
+          }
+        ],
+        "completed": [
+          {
+            "pointId": "A",
+            "truckId": "M1",
+            "name": "Корпус 1",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 30,
+            "time": 15,
+            "at": "2026-12-05T10:00:00+05:00"
+          }
+        ]
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 30,
+          "timeLimit": 20
+        },
+        {
+          "id": "M2",
+          "massLimit": 45,
+          "timeLimit": 25
+        }
+      ],
+      "reference": {
+        "urgent": 2,
+        "mass": 65,
+        "time": 40,
+        "lists": [
+          [],
+          [
+            "C",
+            "D"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 5,
+        "enumerated": 27,
+        "ms": 0.006300000000010186
+      },
+      "modes": {
+        "A": {
+          "urgent": 2,
+          "mass": 50,
+          "time": 35,
+          "lists": [
+            [],
+            [
+              "B"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "C"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": 0,
+            "mass": -15,
+            "time": -5
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0065999999997075065,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 65,
+          "time": 40,
+          "lists": [
+            [],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "B"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0072000000000116415,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 2,
+          "mass": 65,
+          "time": 40,
+          "lists": [
+            [],
+            [
+              "C",
+              "D"
+            ]
+          ],
+          "completed": [
+            [
+              "A"
+            ],
+            []
+          ],
+          "deferredUrgent": [
+            "B"
+          ],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.004600000000209548,
+          "repeats": 2000
+        }
+      }
+    },
+    {
+      "id": "K5",
+      "title": "стр. 13 · свой пример: раздельный порядок теряет срочную точку",
+      "input": {
+        "name": "Ловушка раздельного планирования",
+        "source": "Свой пример к стр. 13: М2 первой забирает X — единственную точку, доступную М1, и срочная Z остаётся без машины",
+        "trucks": [
+          {
+            "id": "M1",
+            "name": "Машина 1",
+            "massLimit": 15,
+            "timeLimit": 15
+          },
+          {
+            "id": "M2",
+            "name": "Машина 2",
+            "massLimit": 40,
+            "timeLimit": 40
+          }
+        ],
+        "points": [
+          {
+            "id": "X",
+            "name": "Библиотека",
+            "material": "Бумага",
+            "fill": 90,
+            "mass": 15,
+            "time": 15
+          },
+          {
+            "id": "Y",
+            "name": "Спорткомплекс",
+            "material": "Пластик",
+            "fill": 92,
+            "mass": 25,
+            "time": 10
+          },
+          {
+            "id": "Z",
+            "name": "Лаборатория",
+            "material": "Стекло",
+            "fill": 87,
+            "mass": 10,
+            "time": 25
+          }
+        ],
+        "completed": []
+      },
+      "trucks": [
+        {
+          "id": "M1",
+          "massLimit": 15,
+          "timeLimit": 15
+        },
+        {
+          "id": "M2",
+          "massLimit": 40,
+          "timeLimit": 40
+        }
+      ],
+      "reference": {
+        "urgent": 3,
+        "mass": 50,
+        "time": 50,
+        "lists": [
+          [
+            "X"
+          ],
+          [
+            "Y",
+            "Z"
+          ]
+        ],
+        "optimalCount": 1,
+        "feasibleCount": 11,
+        "enumerated": 27,
+        "ms": 0.008200000000215368
+      },
+      "modes": {
+        "A": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [
+              "X"
+            ],
+            [
+              "Y",
+              "Z"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.0037999999999556167,
+          "repeats": 2000
+        },
+        "B": {
+          "urgent": 2,
+          "mass": 40,
+          "time": 25,
+          "lists": [
+            [],
+            [
+              "X",
+              "Y"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [
+            "Z"
+          ],
+          "optimal": false,
+          "gap": {
+            "urgent": -1,
+            "mass": -10,
+            "time": -25
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.007299999999759166,
+          "repeats": 2000
+        },
+        "C": {
+          "urgent": 3,
+          "mass": 50,
+          "time": 50,
+          "lists": [
+            [
+              "X"
+            ],
+            [
+              "Y",
+              "Z"
+            ]
+          ],
+          "completed": [
+            [],
+            []
+          ],
+          "deferredUrgent": [],
+          "optimal": true,
+          "gap": {
+            "urgent": 0,
+            "mass": 0,
+            "time": 0
+          },
+          "violations": [],
+          "duplicates": 0,
+          "ms": 0.008499999999912689,
+          "repeats": 2000
+        }
+      }
+    }
+  ]
+}

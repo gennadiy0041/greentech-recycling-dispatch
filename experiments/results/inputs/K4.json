@@ -1,0 +1,64 @@
+{
+  "name": "Контрольная смена · две машины",
+  "source": "Задание GreenTech, стр. 13: М1 — 30 кг и 20 мин, М2 — 45 кг и 35 мин",
+  "trucks": [
+    {
+      "id": "M1",
+      "name": "Машина 1",
+      "massLimit": 30,
+      "timeLimit": 20
+    },
+    {
+      "id": "M2",
+      "name": "Машина 2",
+      "massLimit": 45,
+      "timeLimit": 25
+    }
+  ],
+  "points": [
+    {
+      "id": "A",
+      "name": "Корпус 1",
+      "material": "Бумага",
+      "fill": 90,
+      "mass": 30,
+      "time": 15
+    },
+    {
+      "id": "B",
+      "name": "Столовая",
+      "material": "Пластик",
+      "fill": 95,
+      "mass": 20,
+      "time": 20
+    },
+    {
+      "id": "C",
+      "name": "Общежитие",
+      "material": "Стекло",
+      "fill": 88,
+      "mass": 25,
+      "time": 15
+    },
+    {
+      "id": "D",
+      "name": "Корпус 2",
+      "material": "Бумага",
+      "fill": 60,
+      "mass": 10,
+      "time": 10
+    }
+  ],
+  "completed": [
+    {
+      "pointId": "A",
+      "truckId": "M1",
+      "name": "Корпус 1",
+      "material": "Бумага",
+      "fill": 90,
+      "mass": 30,
+      "time": 15,
+      "at": "2026-12-05T10:00:00+05:00"
+    }
+  ]
+}

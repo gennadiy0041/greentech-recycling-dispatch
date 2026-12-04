@@ -1,0 +1,25 @@
+{
+  "description": "Смены сравнительного эксперимента (стр. 14). Прогоны R2 и R3 строятся из базовой смены по правилам в experiments/run-experiment.js.",
+  "shifts": [
+    {
+      "key": "S1",
+      "file": "data/experiment/S1-mass.json",
+      "name": "S1 · ограничение по массе"
+    },
+    {
+      "key": "S2",
+      "file": "data/experiment/S2-time.json",
+      "name": "S2 · ограничение по времени"
+    },
+    {
+      "key": "S3",
+      "file": "data/experiment/S3-exact.json",
+      "name": "S3 · точное заполнение машин"
+    },
+    {
+      "key": "S4",
+      "file": "data/experiment/S4-unreachable.json",
+      "name": "S4 · точка недоступна обеим машинам"
+    }
+  ]
+}

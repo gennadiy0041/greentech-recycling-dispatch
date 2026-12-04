@@ -1,0 +1,47 @@
+{
+  "name": "Испытание 45 кг / 35 мин",
+  "source": "Задание GreenTech, стр. 12: базовый порядок A, B, C, D даёт A+D, улучшенный план — B+C",
+  "trucks": [
+    {
+      "id": "M1",
+      "name": "Машина 1",
+      "massLimit": 45,
+      "timeLimit": 35
+    }
+  ],
+  "points": [
+    {
+      "id": "A",
+      "name": "Корпус 1",
+      "material": "Бумага",
+      "fill": 90,
+      "mass": 30,
+      "time": 15
+    },
+    {
+      "id": "B",
+      "name": "Столовая",
+      "material": "Пластик",
+      "fill": 95,
+      "mass": 20,
+      "time": 20
+    },
+    {
+      "id": "C",
+      "name": "Общежитие",
+      "material": "Стекло",
+      "fill": 88,
+      "mass": 25,
+      "time": 15
+    },
+    {
+      "id": "D",
+      "name": "Корпус 2",
+      "material": "Бумага",
+      "fill": 60,
+      "mass": 10,
+      "time": 10
+    }
+  ],
+  "completed": []
+}

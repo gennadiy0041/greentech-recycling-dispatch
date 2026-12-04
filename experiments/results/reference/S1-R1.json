@@ -1,0 +1,19 @@
+{
+  "urgent": 3,
+  "mass": 95,
+  "time": 48,
+  "lists": [
+    [
+      "A",
+      "D"
+    ],
+    [
+      "C",
+      "E"
+    ]
+  ],
+  "optimalCount": 2,
+  "feasibleCount": 165,
+  "enumerated": 729,
+  "ms": 0.9560999999999922
+}

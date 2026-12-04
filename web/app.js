@@ -632,8 +632,7 @@ function openScenario(checkKey) {
 }
 
 function openExperimentShift(shiftKey, run) {
-  const sh = state.compare?.shifts?.find((s) => s.key === shiftKey);
-  const r = sh?.runs.find((x) => x.run === run);
+  const r = state.compare?.scenarios?.find((s) => s.shift === shiftKey && s.run === run);
   if (!r) return;
   state.view = 'console';
   state.presetKey = null;
@@ -641,7 +640,7 @@ function openExperimentShift(shiftKey, run) {
   state.committed = null;
   state.plan = null;
   state.log = [];
-  recalc(`Эксперимент ${shiftKey}-${run}`, { kind: 'load' });
+  recalc(`Сценарий эксперимента ${r.id}`, { kind: 'load' });
 }
 
 /* --------------------------------------------------------------- хранение */
