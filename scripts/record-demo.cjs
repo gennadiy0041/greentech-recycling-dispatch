@@ -1,10 +1,10 @@
-// Запись резервного видео (до 3 минут) со сценарием защиты — субтитры, курсор, 1920×1080.
+// Запись резервного видео финальной версии (до 3 минут) по маршруту защиты — субтитры, курсор, 1920×1080.
 // Необязательный инструмент для материалов сдачи; приложению он не нужен.
 //
 //   npm start                                   (в соседнем терминале)
 //   npm i --no-save playwright-core             (один раз; браузер — установленный Microsoft Edge)
 //   node scripts/record-demo.cjs http://localhost:5173/ materials
-//   ffmpeg -f concat -safe 0 -i materials/list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 20 -movflags +faststart materials/greentech-defense-demo.mp4
+//   ffmpeg -f concat -safe 0 -i materials/list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 26 -preset slow -movflags +faststart docs/video/greentech-final-demo.mp4
 const { chromium } = require('playwright-core');
 
 const CSS = `
@@ -99,102 +99,132 @@ const CSS = `
   const scrollPane = (sel, y) => page.evaluate(([s, y]) => document.querySelector(s).scrollTo({ top: y, behavior: 'smooth' }), [sel, y]);
   const clearToasts = () => page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
 
-  await card('Вывоз вторсырья · диспетчерская', 'IT Fest 2026 · Co-Pilot · GreenTech — сценарий защиты', 3200);
+  const journal = async (html, ms) => {
+    await page.evaluate((h) => {
+      const d = document.createElement('div'); d.id = 'rec-journal';
+      d.style.cssText = 'position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:rgba(18,20,18,.93);font-family:Segoe UI,sans-serif;transition:opacity .6s';
+      d.innerHTML = h; document.body.append(d);
+    }, html);
+    await wait(ms);
+    await page.evaluate(() => { const d = document.getElementById('rec-journal'); d.style.opacity = 0; setTimeout(() => d.remove(), 700); });
+    await wait(700);
+  };
 
-  await cap('Контрольная смена стр. 13: М1 — 30 кг / 20 мин, М2 — 45 кг / 35 мин', 'Точки A–D: заполнение, партия и время заезда; срочная — от 85 %');
-  await point('.truck-row:nth-of-type(2) .field:nth-of-type(2)');
-  await wait(1800);
-  await point('.points-table tbody tr:nth-child(1)');
+  await card('Вывоз вторсырья · диспетчерская', 'IT Fest 2026 · Co-Pilot · GreenTech — финальная версия, сценарий защиты', 3200);
+
+  // 1. Смена и три ответа
+  await cap('Координатор открывает смену: М1 — 30 кг / 20 мин, М2 — 45 кг / 35 мин', 'Сразу видно: кто что забирает, какая срочная остаётся и что изменить');
+  await point('.answers .ans:nth-child(1)');
+  await wait(2200);
+  await point('.answers .ans:nth-child(2)');
   await wait(1600);
-
   await cap('Совместный план: М1 — A, М2 — B + C. Три срочные точки, 75 кг', 'Сверено независимым полным перебором прямо в браузере');
   await point('.kpis .kpi:nth-child(1)');
-  await wait(1700);
-  await point('.seg-bar[data-point="B"]');
-  await wait(1600);
-  await point('.seg-bar[data-point="C"]');
-  await wait(1400);
+  await wait(1800);
+  await cap('Каждый итог раскрывается по строкам таблицы', 'Масса: 30 + 20 + 25 = 75 кг — строки A, B, C');
+  await click('.kpi[data-key="mass"]');
+  await wait(2600);
+  await click('.kpi[data-key="mass"]');
+  await wait(600);
 
-  await cap('Поломка после старта: М1 уже забрала A — отмечаем заезд выполненным', 'Фактические масса и время заезда фиксируются');
+  // 2. A выполнена
+  await cap('Машина 1 забрала A — «Выполнен»', 'Машина, точка, груз и время зафиксированы; заезд уходит в историю');
   await click('button[data-action=complete][data-point=A]');
-  await wait(900);
-  await clearToasts();
   await wait(1200);
-
-  await cap('Судья снижает лимит М2 с 35 до 25 минут', 'Поле подсвечено, кнопка пересчёта ждёт подтверждения');
-  await typeInto("input[data-path='trucks.1.timeLimit']", '25');
-  await wait(1400);
-  await point('button[data-action=recalc]');
-  await wait(900);
-  await page.keyboard.press('Enter');
-  await wait(700);
   await clearToasts();
-  await cap('Пересчёт по остатку: М2 берёт C + D — 35 кг за 25 минут', 'Итог парка: 2 срочные точки и 65 кг. A остаётся в истории');
+  await point('.truck-card[data-truck="M1"] .history-note');
+  await wait(2200);
+
+  // 3. Лимит М2 и сравнение до применения
+  await cap('Машина 2 задерживается: лимит времени 35 → 25 минут', 'Сначала сравниваем с текущим планом — ничего не применено');
+  await typeInto("input[data-path='trucks.1.timeLimit']", '25');
+  await wait(900);
+  await click('button[data-action=whatif]');
+  await wait(1200);
+  await cap('Два плана рядом: B выпадет, D добавится, A сохраняется', 'Срочные −1, масса −10 кг, время −10 мин — всё из текущих данных');
+  await point('.wi-col.is-next');
+  await wait(2600);
+  await point('.wi-facts');
+  await wait(2400);
+  await click('button[data-action=whatif-apply]');
+  await wait(900);
+  await clearToasts();
+
+  // 4. Результат и объяснение
+  await cap('М2 берёт C + D — 35 кг за 25 минут. За смену: 2 срочные точки и 65 кг', 'Подсвечены только изменившиеся строки; A осталась в истории');
   await point('.truck-card[data-truck="M2"] .gauges');
   await wait(2600);
   await point('.kpis .kpi:nth-child(2)');
   await wait(1800);
-
-  await cap('Почему именно C + D', '5 допустимых вариантов → 3 с одной новой срочной → 1 с максимумом массы (35 кг)');
-  await scrollPane('#pane-plan', 600);
-  await wait(1200);
-  await point('.funnel');
-  await wait(2600);
-  await point('.alts tbody tr:nth-child(2)');
+  await cap('Почему B отложена и что изменить, чтобы её забрать', 'М1 не хватает 20 кг и 15 мин, М2 — 10 кг и 20 мин; «Проверить» покажет вариант');
+  await point('.answers .ans:nth-child(3)');
   await wait(1800);
-  await cap('B не помещается ни в одну машину', 'М1: свободно 0 кг и 5 мин · М2: свободно 10 кг и 0 мин');
-  await scrollPane('#pane-plan', 1050);
-  await wait(1000);
-  await point('.reason[data-point="B"]');
-  await wait(2800);
-
-  await cap('Журнал смены: исходные условия рядом с каждым результатом', 'Лимит М2 35 → 25 мин, A выполнена · М1, план М2: −B +D');
-  await point('#pane-log .event:nth-child(1)');
-  await wait(3200);
-
-  await cap('Ошибка ввода не ломает план', 'Заполнение 150 % — поле подсвечено, указано что исправить, на экране последний корректный план');
-  await scrollPane('#pane-plan', 0);
-  await typeInto("input[data-path='points.1.fill']", '150');
-  await page.keyboard.press('Enter');
-  await wait(900);
-  await point('.error-list');
-  await wait(2600);
-  await clearToasts();
-  await typeInto("input[data-path='points.1.fill']", '95');
-  await page.keyboard.press('Enter');
-  await wait(1000);
-  await clearToasts();
-
-  await cap('Одна машина 50 кг / 35 мин: A + B — две срочные, 50 кг, 35 мин', 'C нельзя добавить ни по массе, ни по времени');
-  await point('#preset');
-  await page.selectOption('#preset', 'control-one-truck');
-  await wait(2600);
-  await clearToasts();
-  await cap('Лимит времени 30 минут: A + D — одна срочная, 40 кг, 25 мин', 'Две срочные невозможны: A + C = 55 кг при лимите 50');
-  await typeInto("input[data-path='trucks.0.timeLimit']", '30');
-  await page.keyboard.press('Enter');
+  await scrollPane('#pane-plan', 99999);
   await wait(1200);
-  await scrollPane('#pane-plan', 1150);
-  await wait(2800);
+  await point('.reason[data-point="B"]');
+  await wait(3000);
+  await cap('Журнал смены: исходные условия рядом с каждым результатом', 'Лимит М2 35 → 25 мин, A выполнена · М1; −B +D');
+  await point('#pane-log .event:nth-child(1)');
+  await wait(2600);
   await scrollPane('#pane-plan', 0);
-  await cap('Лимит 9 минут: нет доступных заездов', 'План пуст, итоги равны нулю, причина показана');
-  await typeInto("input[data-path='trucks.0.timeLimit']", '9');
-  await page.keyboard.press('Enter');
-  await wait(2800);
+
+  // 5. Контрпример
+  await cap('Контрпример K–P: когда раздельное планирование теряет срочную точку', 'Все точки 90 %. М1 — 25 кг / 10 мин, М2 — 40 кг / 25 мин');
+  await point('#preset');
+  await page.selectOption('#preset', 'counterexample-kp');
+  await wait(1200);
   await clearToasts();
-
-  await cap('Контрольные прогоны задания: ожидаемое рядом с фактом', 'Все 9 совпадают; любой прогон открывается в диспетчерской');
-  await click('.nav button[data-view=checks]');
-  await wait(3200);
-
-  await cap('Эксперимент: 4 смены × 3 прогона против полного перебора', 'Совместный план C — 12 из 12, раздельный B — 6, по порядку ID A — 5; нарушений лимитов 0');
   await click('.nav button[data-view=compare]');
-  await wait(2200);
-  await page.evaluate(() => document.querySelector('.page').scrollTo({ top: 520, behavior: 'smooth' }));
+  await wait(1200);
+  await cap('Раздельно (B): М2 забирает K + L, первой ничего не подходит — 2 срочные, 40 кг', 'Совместно (C): М1 — K, М2 — L + M — 3 срочные, 52 кг, 21 мин');
+  await point('.data-table tbody tr:nth-child(2)');
+  await wait(2400);
+  await point('.data-table tbody tr:nth-child(3)');
+  await wait(2000);
+  await cap('Причина: K подходит обеим машинам, а заезд M (11 мин) — только второй', 'Независимый перебор: 243 назначения, 4 оптимальных — все 3 срочные, 52 кг');
+  await point('.gap-card');
   await wait(3600);
+  await cap('Эксперимент: 4 смены × 3 прогона против полного перебора', 'C — 12 из 12 оптимальных, B — 6, A — 5; нарушений лимитов и повторов 0');
+  await page.evaluate(() => document.querySelector('.page').scrollTo({ top: 760, behavior: 'smooth' }));
+  await wait(3200);
   await hideCap();
 
-  await card('github.com/gennadiy0041/greentech-recycling-dispatch', 'Демо: gennadiy0041.github.io/greentech-recycling-dispatch · npm start · npm test · npm run experiment', 3600);
+  // 6. Журнал ИИ: запись и её проверка
+  await journal(`<div style="width:1500px;color:#f2f1ec">
+      <div style="width:110px;height:10px;background:#ff4d12;margin-bottom:28px"></div>
+      <div style="font:700 22px/1 Segoe UI;letter-spacing:.14em;text-transform:uppercase;color:#9a9d94">Журнал ИИ · запись 6 · проверка ответа</div>
+      <h1 style="font:600 60px/1.05 'Bahnschrift SemiCondensed',Bahnschrift,sans-serif;margin:16px 0 26px">ИИ сделал отметку заезда — мы проверили двойной клик</h1>
+      <table style="width:100%;border-collapse:collapse;font-size:27px;line-height:1.35">
+        <tr><td style="color:#9a9d94;padding:10px 24px 10px 0;width:300px;vertical-align:top">Результат ИИ</td><td style="padding:10px 0">Кнопка «Выполнен» фиксирует машину, точку, груз и время; план пересчитывается по остатку</td></tr>
+        <tr><td style="color:#9a9d94;padding:10px 24px 10px 0;vertical-align:top">Что нашли</td><td style="padding:10px 0">После отметки список перестраивается: второй клик попадает в «Отменить» или следующий заезд</td></tr>
+        <tr><td style="color:#9a9d94;padding:10px 24px 10px 0;vertical-align:top">Вход</td><td style="padding:10px 0">Телефон 375×812, вид «Водитель», двойное нажатие «Заезд B выполнен»</td></tr>
+        <tr><td style="color:#9a9d94;padding:10px 24px 10px 0;vertical-align:top">Ожидаемо</td><td style="padding:10px 0">Отмечена только B, груз учтён один раз</td></tr>
+        <tr><td style="color:#9a9d94;padding:10px 24px 10px 0;vertical-align:top">Фактически</td><td style="padding:10px 0;color:#7fd6a8;font-weight:600">В истории одна запись — B, 20 кг, 20 мин; C осталась в плане; итог 75 кг не изменился</td></tr>
+      </table>
+      <p style="font-size:22px;color:#9a9d94;margin-top:26px">docs/ai-journal.md · каждая находка — с входом, ожидаемым и фактическим результатом</p>
+    </div>`, 9000);
+
+  // 7. Изменение жюри
+  await click('.nav button[data-view=console]');
+  await page.selectOption('#preset', 'control-one-truck');
+  await wait(900);
+  await clearToasts();
+  await cap('Изменение жюри по живым данным: одна машина 50 кг / 30 мин, заполнение D 84 → 85 %', 'Ровно 85 % — точка уже срочная');
+  await typeInto("input[data-path='trucks.0.timeLimit']", '30');
+  await page.keyboard.press('Enter');
+  await wait(900);
+  await typeInto("input[data-path='points.3.fill']", '84');
+  await page.keyboard.press('Enter');
+  await wait(1400);
+  await typeInto("input[data-path='points.3.fill']", '85');
+  await page.keyboard.press('Enter');
+  await wait(900);
+  await clearToasts();
+  await point('.kpis .kpi:nth-child(1)');
+  await wait(2600);
+  await hideCap();
+
+  await card('github.com/gennadiy0041/greentech-recycling-dispatch', 'npm start · npm test · npm run experiment — без зависимостей и сети', 3400);
 
   await cdp.send('Page.stopScreencast');
   await wait(300);

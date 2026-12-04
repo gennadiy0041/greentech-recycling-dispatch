@@ -79,7 +79,7 @@
     <div>
       <div class="bar"></div>
       <h1>Вывоз вторсырья.<br>Диспетчерская</h1>
-      <p class="lead" style="font-size:34px">Совместный план двух машин: сначала максимум срочных контейнеров, затем масса и время. Каждый выбор объяснён, каждый расчёт проверен независимым перебором.</p>
+      <p class="lead" style="font-size:34px">Совместный план двух машин: сначала максимум срочных контейнеров, затем масса и время. Выполненные заезды сохраняются, любое изменение можно сравнить с текущим планом до применения, каждый расчёт проверен независимым перебором.</p>
       <p style="margin-top:56px;font-size:24px;color:#9a9d94;line-height:1.6">Команда: &lt;название и участники&gt;<br>
         github.com/gennadiy0041/greentech-recycling-dispatch<br>
         Демо: gennadiy0041.github.io/greentech-recycling-dispatch</p>
@@ -119,14 +119,14 @@
 <section class="slide" style="padding-top:80px">
   <div class="num">03</div>
   <div class="eyebrow">Решение · один экран диспетчера</div>
-  <h2 style="font-size:58px">Ввод, план, загрузка машин и объяснение — рядом</h2>
+  <h2 style="font-size:58px">Три ответа смены, обе машины и объяснение — на одном экране</h2>
   <div style="position:relative;margin-top:40px">
-    <img class="shot" src="screenshots/01-plan-two-trucks.png" style="width:1300px">
-    <div class="callout" style="left:1340px;top:10px"><b>1</b>Точки и лимиты редактируются в таблице; ошибка ввода подсвечивает поле, последний корректный план остаётся</div>
-    <div class="callout" style="left:1340px;top:200px"><b>2</b>Итоги парка: срочные, масса, время — с разницей после пересчёта</div>
-    <div class="callout" style="left:1340px;top:350px"><b>3</b>Полосы массы и времени каждой машины: лимит, остаток, превышение</div>
-    <div class="callout" style="left:1340px;top:500px"><b>4</b>«Выполнен» фиксирует заезд; план пересчитывается по остатку</div>
-    <div class="callout" style="left:1340px;top:650px"><b>5</b>Почему этот план: воронка критериев, альтернативы, какой лимит мешает</div>
+    <img class="shot" src="screenshots/03-breakdown-c-plus-d-65kg.png" style="width:1300px">
+    <div class="callout" style="left:1340px;top:0px"><b>1</b>Кто что забирает, какая срочная остаётся и что изменить, чтобы её забрать: «М2 +10 кг и +20 мин»</div>
+    <div class="callout" style="left:1340px;top:160px"><b>2</b>Итоги раскрываются по строкам: 30 + 35 = 65 кг; разница после пересчёта</div>
+    <div class="callout" style="left:1340px;top:300px"><b>3</b>Обе машины рядом: загрузка, остаток кг и минут, подсвечены изменившиеся строки</div>
+    <div class="callout" style="left:1340px;top:460px"><b>4</b>«Выполнен» и «Факт» фиксируют заезд; он остаётся в истории, расчёт идёт по остатку</div>
+    <div class="callout" style="left:1340px;top:620px"><b>5</b>Ввод в таблице слева: ошибка подсвечивает поле, на экране остаётся последний корректный план</div>
   </div>
 </section>
 
@@ -182,11 +182,11 @@
     <div class="f"><b>3</b><span>с максимумом срочных — 1 новая</span></div>
     <div class="f"><b>1</b><span>максимум массы — 35 кг</span></div>
     <div class="f"><b>1</b><span>минимум времени — 25 мин</span></div>
-    <div class="f"><b>C + D</b><span>B не помещается: М1 — 0 кг, М2 — 0 мин свободно</span></div>
+    <div class="f"><b>C + D</b><span>B: М1 не хватает 20 кг и 15 мин, М2 — 10 кг и 20 мин</span></div>
   </div>
   <div class="row" style="grid-template-columns:1fr 1fr;margin-top:34px;gap:34px">
     <div class="card" style="padding:22px 28px"><div class="label">В интерфейсе</div>
-      <p style="font-size:24px;margin-top:10px;line-height:1.45">«Выполнен» у A в карточке М1 → время М2: 35 → 25 → Enter. Журнал смены хранит условия до и после.</p></div>
+      <p style="font-size:24px;margin-top:10px;line-height:1.45">«Выполнен» у A → время М2 35 → 25 → «Сравнить с текущим планом»: выпадет B, добавится D, A сохраняется → «Применить».</p></div>
     <div class="card" style="padding:22px 28px"><div class="label">Из консоли</div>
       <p class="mono" style="font-size:21px;margin-top:12px;line-height:1.5">node cli.js data/presets/control-two-trucks.json<br>&nbsp;&nbsp;--done A:M1 --set M2.timeLimit=25</p></div>
   </div>
@@ -209,13 +209,13 @@
     </div>
     <div>
       <div style="display:flex;gap:44px">
-        <div><div class="big">28</div><div class="label" style="margin-top:8px">тестов</div></div>
+        <div><div class="big">40</div><div class="label" style="margin-top:8px">тестов</div></div>
         <div><div class="big">600</div><div class="label" style="margin-top:8px">случайных смен = перебор</div></div>
-        <div><div class="big">9/9</div><div class="label" style="margin-top:8px">прогонов задания</div></div>
+        <div><div class="big">10/10</div><div class="label" style="margin-top:8px">контрольных прогонов</div></div>
       </div>
       <div class="card" style="margin-top:36px">
-        <div class="label">Где раздельный выбор проиграл · S2-R1</div>
-        <p style="font-size:25px;line-height:1.4;margin-top:14px">М2 первой берёт A + B + D и забирает A, которую могла взять М1. М1 вмещает одну срочную из двух — <b class="u">C · Общежитие 2 (95 %) остаётся</b>. Совместно: М1 = A + E, М2 = B + C — +1 срочная.</p>
+        <div class="label">Контрпример K–P · S4 (М1 25 кг / 10 мин, М2 40 / 25)</div>
+        <p style="font-size:25px;line-height:1.4;margin-top:14px">B: М2 первой берёт K + L, и М1 ничего не подходит — 2 срочные, 40 кг. C: М1 берёт K, М2 — L + M — <b class="u">3 срочные</b>, 52 кг, 21 мин. K подходит обеим машинам, а заезд M (11 мин) — только второй. Перебор 243 назначений подтверждает.</p>
       </div>
     </div>
   </div>
@@ -236,7 +236,7 @@
     <ul class="clean" style="color:#d6d8d0">
       <li>Точность решателя — по независимому перебору, который не использует его код.</li>
       <li>Каждое ожидание контрольных прогонов сверено с документом; сценарий защиты пройден через интерфейс.</li>
-      <li>Проверка нашла и исправила: ложный вывод отчёта «потеряна срочная», нулевую ширину полос загрузки, падение эталона в браузере, ошибку рода, риск плавающей точки.</li>
+      <li>Проверка нашла и исправила: ложный вывод отчёта «потеряна срочная», нулевую ширину полос загрузки, падение эталона в браузере, риск плавающей точки, двойной клик по «Выполнен», ID точки в журнале смены строчными.</li>
     </ul>
     <div>
       <div class="label" style="color:#9a9d94">Повторить за 2 минуты</div>
