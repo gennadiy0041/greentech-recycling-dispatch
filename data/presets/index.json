@@ -1,9 +1,41 @@
 {
   "default": "control-two-trucks",
   "presets": [
-    { "key": "control-two-trucks", "group": "Контрольные смены", "title": "Две машины · 30/20 и 45/35", "file": "data/presets/control-two-trucks.json" },
-    { "key": "control-one-truck", "group": "Контрольные смены", "title": "Одна машина · 50 кг / 35 мин", "file": "data/presets/control-one-truck.json" },
-    { "key": "challenge-45-35", "group": "Контрольные смены", "title": "Испытание · 45 кг / 35 мин", "file": "data/presets/challenge-45-35.json" },
-    { "key": "sequential-trap", "group": "Свои примеры", "title": "Ловушка раздельного планирования", "file": "data/presets/sequential-trap.json" }
+    {
+      "key": "control-two-trucks",
+      "group": "Контрольные смены",
+      "title": "Две машины · 30/20 и 45/35",
+      "file": "data/presets/control-two-trucks.json"
+    },
+    {
+      "key": "control-one-truck",
+      "group": "Контрольные смены",
+      "title": "Одна машина · 50 кг / 35 мин",
+      "file": "data/presets/control-one-truck.json"
+    },
+    {
+      "key": "challenge-45-35",
+      "group": "Контрольные смены",
+      "title": "Испытание · 45 кг / 35 мин",
+      "file": "data/presets/challenge-45-35.json"
+    },
+    {
+      "key": "counterexample-kp",
+      "group": "Свои примеры",
+      "title": "Контрпример K–P · совместный план спасает срочную",
+      "file": "data/experiment/S4-counterexample.json"
+    },
+    {
+      "key": "sequential-trap",
+      "group": "Свои примеры",
+      "title": "Ловушка раздельного планирования",
+      "file": "data/presets/sequential-trap.json"
+    },
+    {
+      "key": "two-unreachable",
+      "group": "Свои примеры",
+      "title": "Две точки недоступны обеим машинам",
+      "file": "data/presets/two-unreachable.json"
+    }
   ]
 }

@@ -18,8 +18,8 @@
     },
     {
       "key": "S4",
-      "file": "data/experiment/S4-unreachable.json",
-      "name": "S4 · точка недоступна обеим машинам"
+      "file": "data/experiment/S4-counterexample.json",
+      "name": "S4 · контрпример K–P: точка недоступна обеим машинам"
     }
   ]
 }

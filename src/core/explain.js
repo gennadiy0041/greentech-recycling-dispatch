@@ -197,3 +197,93 @@ export function fmt(value) {
   const rounded = Math.round(value * 100) / 100;
   return String(rounded).replace('.', ',');
 }
+
+/**
+ * Почему раздельный режим B (сначала последняя машина, затем первая) проиграл совместному C.
+ * Объяснение строится из данных смены: какие точки последняя машина забрала, хотя их могла взять
+ * первая; какая точка осталась без машины и какой лимит какой машины ей мешает; какие точки
+ * доступны только одной машине. Возвращает null, если B не хуже C.
+ */
+export function explainModeGap(shift, planB, planC) {
+  const tb = planB.totals;
+  const tc = planC.totals;
+  if (tb.urgent === tc.urgent && tb.mass === tc.mass && tb.time === tc.time) return null;
+  if (planB.trucks.length < 2) return null;
+  const { items, caps, trucks } = prepareState(shift);
+  const k = trucks.length;
+  const first = k - 1; // режим B планирует последнюю машину первой
+  const label = (i) => `М${i + 1}`;
+  const itemById = new Map(items.map((it) => [it.id, it]));
+  const pointById = new Map(shift.points.map((p) => [p.id, p]));
+  const fits = (it, t) => it.mass <= caps[t].mass && it.time <= caps[t].time;
+  const listsB = planB.trucks.map((t) => t.planned.map((p) => p.id));
+  const listsC = planC.trucks.map((t) => t.planned.map((p) => p.id));
+  const servedB = new Set(listsB.flat());
+  const servedC = new Set(listsC.flat());
+  const lost = [...servedC].filter((id) => !servedB.has(id)).sort();
+  const lostUrgent = lost.filter((id) => itemById.get(id).urgent);
+  const flex = listsB[first].filter((id) => fits(itemById.get(id), 0));
+  const onlyFor = (id) => {
+    const it = itemById.get(id);
+    const ok = trucks.map((_, t) => fits(it, t));
+    return ok.filter(Boolean).length === 1 ? ok.indexOf(true) : -1;
+  };
+  const exclusive = lost
+    .map((id) => ({ id, truck: onlyFor(id) }))
+    .filter((x) => x.truck >= 0)
+    .map((x) => {
+      const it = itemById.get(x.id);
+      const p = pointById.get(x.id);
+      const other = trucks.map((_, t) => t).filter((t) => t !== x.truck);
+      const why = other.map((t) => {
+        const r = [];
+        if (it.time > caps[t].time) r.push(`заезд ${fmt(p.time)} мин > лимита ${label(t)} ${fmt(fromUnits(caps[t].time))} мин`);
+        if (it.mass > caps[t].mass) r.push(`партия ${fmt(p.mass)} кг > лимита ${label(t)} ${fmt(fromUnits(caps[t].mass))} кг`);
+        return r.join(', ');
+      });
+      return { id: x.id, truck: x.truck, why: why.join('; ') };
+    });
+  const blockersOf = (id) => {
+    const d = planB.deferred.find((x) => x.id === id);
+    if (!d) return '';
+    return d.blockers
+      .map((b, i) => {
+        if (b.locked) return `${label(i)} — лимит превышен`;
+        const r = [];
+        if (b.massShort > 0) r.push(`${fmt(d.mass)} кг > свободно ${fmt(Math.max(0, b.freeMass))} кг`);
+        if (b.timeShort > 0) r.push(`${fmt(d.time)} мин > свободно ${fmt(Math.max(0, b.freeTime))} мин`);
+        return `${label(i)} — ${r.length ? r.join(', ') : 'помещается'}`;
+      })
+      .join('; ');
+  };
+  const trip = (lists, i) => (lists[i].length ? lists[i].join(' + ') : 'без новых заездов');
+  const sum = (ids, key) => ids.reduce((s, id) => s + pointById.get(id)[key], 0);
+  const urgentIn = (ids) => ids.filter((id) => itemById.get(id).urgent).length;
+  const signed = (v, unit = '') => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(v))}${unit}`;
+  const delta = {
+    urgent: tc.urgent - tb.urgent,
+    mass: Math.round((tc.mass - tb.mass) * 100) / 100,
+    time: Math.round((tc.time - tb.time) * 100) / 100,
+  };
+
+  const lines = [];
+  lines.push(
+    `B: ${label(first)} первой строит лучший собственный рейс — ${trip(listsB, first)} (${urgentIn(listsB[first])} срочн., ${fmt(sum(listsB[first], 'mass'))} кг, ${fmt(sum(listsB[first], 'time'))} мин).`,
+  );
+  if (flex.length) {
+    const list = flex.length > 1 ? `${flex.slice(0, -1).join(', ')} и ${flex.at(-1)}` : flex[0];
+    lines.push(`${list} ${flex.length > 1 ? 'помещаются' : 'помещается'} и в М1, но ${label(first)} занимает ${flex.length > 1 ? 'ими' : 'ею'} своё место.`);
+  }
+  const lostShown = lostUrgent.length ? lostUrgent : lost;
+  for (const id of lostShown) {
+    const p = pointById.get(id);
+    lines.push(`${id} (${fmt(p.fill)} %${itemById.get(id).urgent ? ', срочная' : ''}) остаётся без машины: ${blockersOf(id)}.`);
+  }
+  for (const x of exclusive) {
+    lines.push(`${x.id} доступна только ${label(x.truck)}: ${x.why}.`);
+  }
+  lines.push(
+    `C: ${listsC.map((l, i) => `${label(i)} — ${trip(listsC, i)}`).join(', ')}. Разница с B: ${signed(delta.urgent)} срочн., ${signed(delta.mass, ' кг')}, ${signed(delta.time, ' мин')}.`,
+  );
+  return { lines, lost, lostUrgent, flex, exclusive, delta, listsB, listsC };
+}

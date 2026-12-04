@@ -104,6 +104,8 @@ export function assemblePlan(shift, state, raw, { algorithm, elapsedMs = 0 }) {
         fill: c.fill,
         mass: c.mass,
         time: c.time,
+        planMass: c.planMass ?? c.mass,
+        planTime: c.planTime ?? c.time,
         urgent: c.urgent,
         at: c.at,
       }))
@@ -154,7 +156,16 @@ export function assemblePlan(shift, state, raw, { algorithm, elapsedMs = 0 }) {
           fits: !tp.locked && massShortU === 0 && timeShortU === 0,
         };
       });
-      return { ...pointView(p), blockers };
+      // «Что изменить, чтобы забрать»: машина, которой не хватает меньше всего
+      // (доли от её лимитов), и точный дефицит относительно её остатка в готовом плане.
+      const open = blockers
+        .map((b, i) => ({ ...b, index: i, score: b.massShort / Math.max(1, trucks[i].massLimit) + b.timeShort / Math.max(1, trucks[i].timeLimit) }))
+        .filter((b) => !b.locked);
+      open.sort((a, b) => a.score - b.score || a.index - b.index);
+      const fix = open[0]
+        ? { truckId: open[0].truckId, index: open[0].index, massShort: open[0].massShort, timeShort: open[0].timeShort }
+        : null;
+      return { ...pointView(p), blockers, fix };
     });
 
   const plannedPoints = trucks.reduce((s, t) => s + t.planned.length, 0);

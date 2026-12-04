@@ -3,6 +3,6 @@ export { compareIds, compareIdLists, compareOutcomes, sortIds } from './compare.
 export { solveOptimal } from './solver.js';
 export { solveGreedyById, solveSequential } from './baselines.js';
 export { ALGORITHMS, planShift, prepareState, assemblePlan } from './planner.js';
-export { decisionFunnel, whyNotMoreUrgent, describeBlockers, enumerateFeasible, fmt } from './explain.js';
-export { markCompleted, undoCompleted, setTruckLimit, conditionsOf, diffPlans } from './session.js';
+export { decisionFunnel, whyNotMoreUrgent, describeBlockers, enumerateFeasible, explainModeGap, fmt } from './explain.js';
+export { markCompleted, undoCompleted, updateCompleted, isCompleted, setTruckLimit, conditionsOf, diffPlans } from './session.js';
 export { toUnits, fromUnits } from './units.js';

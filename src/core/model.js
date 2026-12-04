@@ -119,15 +119,30 @@ export function validateShift(input) {
       return;
     }
     done.add(pointId);
-    // Фактически вывезенные груз и время фиксируются в момент отметки.
+    // Фактически вывезенные груз и время фиксируются в момент отметки. Если водитель
+    // поправил факт, он может отличаться от данных точки — проверяем его отдельно.
+    const fact = (raw, fallback, field, label, unit) => {
+      if (raw === undefined || raw === null || raw === '') return fallback;
+      const value = parseNumber(raw);
+      if (Number.isNaN(value) || !Number.isFinite(value)) {
+        fail(`completed.${i}.${field}`, `Заезд ${pointId}: факт «${label}» — введите число`);
+      } else if (value <= 0) {
+        fail(`completed.${i}.${field}`, `Заезд ${pointId}: факт «${label}» должен быть больше 0 ${unit}`);
+      } else if (!hasAtMostTwoDecimals(value)) {
+        fail(`completed.${i}.${field}`, `Заезд ${pointId}: факт «${label}» — не больше двух знаков после запятой`);
+      }
+      return value;
+    };
     completed.push({
       pointId,
       truckId,
       name: c?.name ?? point.name,
       material: c?.material ?? point.material,
       fill: c?.fill !== undefined ? parseNumber(c.fill) : point.fill,
-      mass: c?.mass !== undefined ? parseNumber(c.mass) : point.mass,
-      time: c?.time !== undefined ? parseNumber(c.time) : point.time,
+      mass: fact(c?.mass, point.mass, 'mass', 'масса', 'кг'),
+      time: fact(c?.time, point.time, 'time', 'время', 'мин'),
+      planMass: c?.planMass !== undefined ? parseNumber(c.planMass) : point.mass,
+      planTime: c?.planTime !== undefined ? parseNumber(c.planTime) : point.time,
       at: c?.at ?? null,
     });
   });

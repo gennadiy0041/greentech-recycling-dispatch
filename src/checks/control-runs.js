@@ -26,7 +26,7 @@ export function buildControlRuns(presets) {
     key: 'p12-1',
     source: 'стр. 12 · контрольный прогон 1',
     title: 'Лимиты 50 кг и 35 минут',
-    expected: 'A+B: две срочные точки, 50 кг, 35 минут. C нельзя добавить ни по весу, ни по времени.',
+    expected: 'A+B: две срочные точки, 50 кг, 35 минут. C нельзя добавить ни по весу, ни по времени: нужно ещё 25 кг грузоподъёмности и 15 минут.',
     preset: 'control-one-truck',
     state: one,
     run() {
@@ -34,10 +34,10 @@ export function buildControlRuns(presets) {
       const c = p.deferred.find((d) => d.id === 'C');
       const b = c?.blockers[0];
       const pass =
-        ids(p.trucks[0]) === 'A+B' && p.totals.urgent === 2 && p.totals.mass === 50 && p.totals.time === 35 && b?.massShort > 0 && b?.timeShort > 0;
+        ids(p.trucks[0]) === 'A+B' && p.totals.urgent === 2 && p.totals.mass === 50 && p.totals.time === 35 && b?.massShort === 25 && b?.timeShort === 15;
       return {
         pass,
-        actual: `${ids(p.trucks[0])}: ${p.totals.urgent} срочные, ${n(p.totals.mass)} кг, ${n(p.totals.time)} мин. C: нужно ${n(c.mass)} кг / ${n(c.time)} мин, свободно ${n(b.freeMass)} кг / ${n(b.freeTime)} мин.`,
+        actual: `${ids(p.trucks[0])}: ${p.totals.urgent} срочные, ${n(p.totals.mass)} кг, ${n(p.totals.time)} мин. C: нужно ${n(c.mass)} кг / ${n(c.time)} мин, свободно ${n(b.freeMass)} кг / ${n(b.freeTime)} мин — не хватает ${n(b.massShort)} кг и ${n(b.timeShort)} мин.`,
       };
     },
   });
@@ -203,6 +203,37 @@ export function buildControlRuns(presets) {
       };
     },
   });
+
+  const kp = presets['counterexample-kp'];
+  if (kp) {
+    runs.push({
+      key: 'p14-kp',
+      source: 'стр. 13–14 · свой контрпример',
+      title: 'K–P: М1 25 кг / 10 мин, М2 40 кг / 25 мин, все точки 90 %',
+      expected: 'Режим B отдаёт K+L второй машине, первой ничего не подходит: две срочные, 40 кг. Совместный план — М1: K, М2: L+M: три срочные, 52 кг, 21 мин.',
+      preset: 'counterexample-kp',
+      state: kp,
+      run() {
+        const shift = parseShift(kp);
+        const seq = planShift(shift, { algorithm: 'B' });
+        const joint = planShift(shift, { algorithm: 'C' });
+        const pass =
+          ids(seq.trucks[0]) === '—' &&
+          ids(seq.trucks[1]) === 'K+L' &&
+          seq.totals.urgent === 2 &&
+          seq.totals.mass === 40 &&
+          ids(joint.trucks[0]) === 'K' &&
+          ids(joint.trucks[1]) === 'L+M' &&
+          joint.totals.urgent === 3 &&
+          joint.totals.mass === 52 &&
+          joint.totals.time === 21;
+        return {
+          pass,
+          actual: `Раздельно: М1 ${ids(seq.trucks[0])}, М2 ${ids(seq.trucks[1])} → ${seq.totals.urgent} срочные, ${n(seq.totals.mass)} кг. Совместно: М1 ${ids(joint.trucks[0])}, М2 ${ids(joint.trucks[1])} → ${joint.totals.urgent} срочные, ${n(joint.totals.mass)} кг, ${n(joint.totals.time)} мин.`,
+        };
+      },
+    });
+  }
 
   return runs;
 }

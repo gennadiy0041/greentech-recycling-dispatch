@@ -4,6 +4,8 @@
 //
 //   npm run experiment                                   — всё, отчёт в experiments/results/
 //   node experiments/run-experiment.js --only S2-R1      — пересчитать одну строку и вывести её
+//   node experiments/run-experiment.js --only S4-R1 --set M1.timeLimit=11 --set M.fill=84
+//                                                        — та же строка после изменения входа жюри
 //   node experiments/run-experiment.js --input my.json   — своя (или изменённая жюри) смена: 3 прогона
 //   node experiments/run-experiment.js --input my.json --run R2
 //
@@ -17,7 +19,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
-import { ALGORITHMS, markCompleted, parseShift, planShift, setTruckLimit } from '../src/core/index.js';
+import { ALGORITHMS, explainModeGap, markCompleted, parseShift, planShift, setTruckLimit } from '../src/core/index.js';
 import { bruteForce, verifyPlan } from './bruteforce.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,9 +85,11 @@ export function evaluate(id, title, input, extra = {}) {
   const refTimed = timeIt(() => bruteForce(shift), 5, 60);
   const ref = refTimed.result;
   const modes = {};
+  const plans = {};
   for (const key of MODES) {
     const timed = timeIt(() => planShift(shift, { algorithm: key }));
     const plan = timed.result;
+    plans[key] = plan;
     const check = verifyPlan(shift, plan.raw.lists);
     const t = plan.totals;
     modes[key] = {
@@ -107,11 +111,13 @@ export function evaluate(id, title, input, extra = {}) {
       repeats: timed.repeats,
     };
   }
+  const gapBC = shift.trucks.length > 1 ? explainModeGap(shift, plans.B, plans.C) : null;
   return {
     id,
     title,
     ...extra,
     input,
+    explainBC: gapBC ? gapBC.lines : null,
     trucks: shift.trucks.map((t) => ({ id: t.id, massLimit: t.massLimit, timeLimit: t.timeLimit })),
     reference: {
       urgent: ref.urgent,
@@ -272,7 +278,7 @@ function report(scenarios, controls, summary, meta) {
   const metric = (x) => `${x.urgent} срочн. · ${n(x.mass)} кг · ${n(x.time)} мин`;
   L.push('# Сравнительный эксперимент: когда раздельное планирование двух рейсов теряет срочную точку');
   L.push('');
-  L.push(`Сформировано: ${meta.generatedAt} · Node.js ${meta.node} · команда: \`npm run experiment\``);
+  L.push(`Сформировано: ${meta.generatedAt} · Node.js ${meta.node} · весь прогон ${meta.totalMs} мс · команда: \`npm run experiment\``);
   L.push('');
   L.push('Файл создаётся скриптом `experiments/run-experiment.js`; правки вручную будут перезаписаны.');
   L.push('');
@@ -333,40 +339,44 @@ function report(scenarios, controls, summary, meta) {
   L.push('');
   L.push('## Где раздельный выбор (B) проиграл');
   L.push('');
+  L.push('Объяснение строится функцией `explainModeGap` (`src/core/explain.js`) из данных сценария: что М2 забрала первой, какая точка осталась без машины и какой лимит какой машины ей мешает, какие точки доступны только одной машине.');
+  L.push('');
   const losses = scenarios.map((s) => ({ s, a: analyzeSequentialLoss(s) })).filter((x) => x.a);
   for (const { s, a } of losses) {
     const b = s.modes.B;
     const c = s.modes.C;
     const pts = new Map(s.input.points.map((p) => [p.id, p]));
     const nm = (id) => `${id} (${pts.get(id).name}, ${n(pts.get(id).fill)} %)`;
-    let why;
-    if (a.lostUrgent.length) {
-      why = `на ${c.urgent - b.urgent} срочную меньше — без машины остаётся ${a.lostUrgent.map(nm).join(', ')}`;
-    } else {
-      why = `срочных столько же (${b.urgent}), но недовезено ${n(-b.gap.mass)} кг: B везёт ${a.onlyB.join(', ') || '—'}, C — ${a.onlyC.join(', ') || '—'}`;
-    }
-    const inter = a.intercepted.length
-      ? ` М2 первой забрала ${a.intercepted.join(', ')} — в совместном плане ${a.intercepted.length > 1 ? 'эти точки везёт' : 'эту точку везёт'} М1, освобождая М2.`
-      : '';
-    L.push(`- **${s.id}**: B = ${describe(b.lists, b.completed)} → ${metric(b)}; C = ${describe(c.lists, c.completed)} → ${metric(c)}. Итог: ${why}.${inter}`);
+    const why = a.lostUrgent.length
+      ? `на ${c.urgent - b.urgent} срочную меньше — без машины остаётся ${a.lostUrgent.map(nm).join(', ')}`
+      : `срочных столько же (${b.urgent}), но недовезено ${n(-b.gap.mass)} кг`;
+    L.push(`- **${s.id}**: B = ${describe(b.lists, b.completed)} → ${metric(b)}; C = ${describe(c.lists, c.completed)} → ${metric(c)}. Итог: ${why}.`);
+    for (const line of s.explainBC ?? []) L.push(`  - ${line}`);
   }
   L.push('');
-  const key = losses.find((x) => x.a.lostUrgent.length && x.s.shift === 'S2') ?? losses.find((x) => x.a.lostUrgent.length);
+  const key = losses.find((x) => x.s.id === 'S4-R1') ?? losses.find((x) => x.a.lostUrgent.length);
   if (key) {
-    const { s, a } = key;
+    const { s } = key;
     const b = s.modes.B;
     const c = s.modes.C;
-    const pts = new Map(s.input.points.map((p) => [p.id, p]));
-    const lost = a.lostUrgent[0];
-    const lp = pts.get(lost);
-    L.push(`### Подробный разбор: ${s.id}`);
+    const r = s.reference;
+    L.push(`### Подробный разбор контрпримера: ${s.id}`);
     L.push('');
-    L.push(`Лимиты: ${s.trucks.map((t, i) => `М${i + 1} — ${n(t.massLimit)} кг / ${n(t.timeLimit)} мин`).join('; ')}.`);
+    L.push(`Вход: \`data/experiment/S4-counterexample.json\` (копия — \`experiments/results/inputs/${s.id}.json\`). Все пять точек заполнены на 90 %. Лимиты: ${s.trucks.map((t, i) => `М${i + 1} — ${n(t.massLimit)} кг / ${n(t.timeLimit)} мин`).join('; ')}.`);
     L.push('');
-    L.push(`1. Режим B сначала строит лучший **собственный** рейс М2: ${b.lists[1].join(' + ')} (${b.lists[1].filter((id) => pts.get(id).fill >= 85).length} срочн., ${n(b.lists[1].reduce((x, id) => x + pts.get(id).mass, 0))} кг, ${n(b.lists[1].reduce((x, id) => x + pts.get(id).time, 0))} мин). Для одной М2 это оптимум: третью срочную точку она не вмещает, поэтому добирает массу.`);
-    L.push(`2. В этот рейс попадает ${a.intercepted.length ? a.intercepted.join(', ') : b.lists[1][0]} — точка, которую могла бы взять и М1. Оставшиеся срочные для М1 — ${s.input.points.filter((p) => p.fill >= 85 && !b.lists[1].includes(p.id)).map((p) => p.id).join(', ')}, но в её лимит времени ${n(s.trucks[0].timeLimit)} мин помещается только одна из них.`);
-    L.push(`3. М1 выбирает ${b.lists[0].join(' + ')}; точка **${lost} · ${lp.name} (${n(lp.fill)} %, ${n(lp.mass)} кг, ${n(lp.time)} мин)** остаётся без машины.`);
-    L.push(`4. Совместный режим C распределяет иначе: ${describe(c.lists, c.completed)} — ${metric(c)}, обе машины заняты ровно до лимита времени. Разница с B: **${signed(c.urgent - b.urgent)} срочная точка (${lost})**, ${signed(c.mass - b.mass, ' кг')}, ${signed(c.time - b.time, ' мин')}. Масса у совместного плана меньше, но срочность — первый критерий кейса.`);
+    L.push('| Точка | кг | мин | М1 (25 кг / 10 мин) | М2 (40 кг / 25 мин) |');
+    L.push('|---|---:|---:|---|---|');
+    const [t1, t2] = s.trucks;
+    for (const p of s.input.points) {
+      const fit = (t) => (p.mass <= t.massLimit && p.time <= t.timeLimit ? 'помещается' : `нет: ${[p.mass > t.massLimit ? `${n(p.mass)} > ${n(t.massLimit)} кг` : '', p.time > t.timeLimit ? `${n(p.time)} > ${n(t.timeLimit)} мин` : ''].filter(Boolean).join(', ')}`);
+      L.push(`| ${p.id} | ${n(p.mass)} | ${n(p.time)} | ${fit(t1)} | ${fit(t2)} |`);
+    }
+    L.push('');
+    L.push(`1. **Режим B** сначала строит лучший собственный рейс М2: ${b.lists[1].join(' + ') || '—'} — две срочные, 40 кг. Для одной М2 это оптимум (K+M или M+N тоже дают две срочные, но меньше массы; три срочные не помещаются в 40 кг).`);
+    L.push(`2. Первой машине остаются M, N (11 мин > 10 мин) и P (45 кг > 25 кг) — ни одна не помещается. Итог B: ${metric(b)}.`);
+    L.push(`3. **Режим C** отдаёт K первой машине — K может забрать любая машина, — а М2 тратит своё время на M, одиннадцатиминутный заезд, доступный только ей: ${describe(c.lists, c.completed)} → ${metric(c)}.`);
+    L.push(`4. Разница: **${signed(c.urgent - b.urgent)} срочная точка (M)**, ${signed(c.mass - b.mass, ' кг')}, ${signed(c.time - b.time, ' мин')} суммарного времени.`);
+    L.push(`5. **Независимый перебор** (\`node experiments/bruteforce-cli.js experiments/results/inputs/${s.id}.json\`) перебрал все назначения «пропустить / М1 / М2» (3⁵ = ${r.enumerated}), допустимых — ${r.feasibleCount}, оптимум — ${metric(r)}; таких оптимальных назначений ${r.optimalCount} (K или L у М1, M или N у М2). Режим A на этой смене тоже оптимален: обход по ID случайно отдаёт K первой машине.`);
     L.push('');
   }
   L.push('## Контрольные сравнения со стр. 12–13');
@@ -388,6 +398,8 @@ function report(scenarios, controls, summary, meta) {
   L.push('```bash');
   L.push('npm run experiment                                        # все сценарии, этот отчёт и CSV');
   L.push('node experiments/run-experiment.js --only S2-R1           # одна строка');
+  L.push('node experiments/run-experiment.js --only S4-R1 --set M1.timeLimit=11   # та же строка после изменения одного параметра');
+  L.push('node experiments/run-experiment.js --only S3-R1 --set D.fill=85         # изменение показания точки');
   L.push('node experiments/run-experiment.js --input my-shift.json  # своя или изменённая смена: R1–R3');
   L.push('node experiments/bruteforce-cli.js experiments/results/inputs/S2-R1.json   # только эталон');
   L.push('```');
@@ -409,7 +421,34 @@ function printScenario(s) {
   }
 }
 
+function printGap(s) {
+  if (!s.explainBC) return;
+  console.log('  Почему B хуже C:');
+  for (const line of s.explainBC) console.log(`    ${line}`);
+}
+
 /* ------------------------------------------------------------- запуск */
+
+/** --set М2.timeLimit=30 | --set C.fill=85 — изменить один параметр входа (лимит машины или поле точки). */
+function applySets(input) {
+  let out = structuredClone(input);
+  args.forEach((a, i) => {
+    if (a !== '--set') return;
+    const [lhs, raw] = String(args[i + 1] ?? '').split('=');
+    const [who, field] = lhs.split('.');
+    const value = Number(String(raw).replace(',', '.'));
+    const truck = out.trucks.find((t) => t.id.toUpperCase() === who.toUpperCase());
+    const point = out.points.find((p) => p.id === who);
+    if (truck) out = setTruckLimit(out, truck.id, field, value);
+    else if (point) point[field] = value;
+    else {
+      console.error(`--set: нет машины или точки «${who}»`);
+      process.exit(1);
+    }
+    console.log(`Изменено: ${who}.${field} = ${raw}`);
+  });
+  return out;
+}
 
 function main() {
   const input = opt('--input');
@@ -417,9 +456,11 @@ function main() {
     const base = readJson(input);
     base.completed ??= [];
     const only = opt('--run');
-    for (const r of buildRuns(base)) {
+    for (const r of buildRuns(applySets(base))) {
       if (only && r.run !== only) continue;
-      printScenario(evaluate(`${base.name ?? 'смена'}-${r.run}`, RUN_TITLES[r.run], r.input));
+      const res = evaluate(`${base.name ?? 'смена'}-${r.run}`, RUN_TITLES[r.run], r.input);
+      printScenario(res);
+      printGap(res);
     }
     return;
   }
@@ -432,16 +473,25 @@ function main() {
       console.error(`Нет сценария ${only}. Доступны: ${list.map((s) => s.id).join(', ')}`);
       process.exit(1);
     }
-    printScenario(evaluate(sc.id, sc.title, sc.input, { shift: sc.shift, run: sc.run }));
+    const changed = args.includes('--set') ? applySets(sc.input) : sc.input;
+    const res = evaluate(sc.id, sc.title + (changed !== sc.input ? ' · вход изменён' : ''), changed, { shift: sc.shift, run: sc.run });
+    printScenario(res);
+    printGap(res);
     return;
   }
 
+  const startedAll = performance.now();
   const scenarios = list.map((sc) =>
     evaluate(sc.id, sc.title, sc.input, { shift: sc.shift, run: sc.run, fixed: sc.fixed, note: sc.note }),
   );
   const controls = controlComparisons();
   const summary = summarize(scenarios);
-  const meta = { generatedAt: new Date().toISOString(), node: process.versions.node };
+  const meta = {
+    generatedAt: new Date().toISOString(),
+    node: process.versions.node,
+    totalMs: Math.round(performance.now() - startedAll),
+    command: 'npm run experiment',
+  };
 
   mkdirSync(join(outDir, 'inputs'), { recursive: true });
   mkdirSync(join(outDir, 'reference'), { recursive: true });
@@ -456,7 +506,10 @@ function main() {
   );
   writeFileSync(join(outDir, 'report.md'), report(scenarios, controls, summary, meta));
 
-  scenarios.forEach(printScenario);
+  scenarios.forEach((s) => {
+    printScenario(s);
+    printGap(s);
+  });
   console.log('\nИтог по 12 сценариям:');
   for (const k of MODES) {
     const m = summary.modes[k];
