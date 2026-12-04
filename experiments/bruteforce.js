@@ -4,10 +4,8 @@
 // критериев и своя проверка лимитов. Для каждой свободной точки перебираются
 // все варианты: пропустить, отдать М1 или (если есть) М2 — всего 3^n (2^n для одной машины).
 //
-// Запуск: node experiments/bruteforce.js data/presets/two-trucks.json
-
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// Модуль чистый (без node:*), поэтому им же пользуется интерфейс для сверки плана.
+// Запуск из консоли: node experiments/bruteforce-cli.js data/presets/control-two-trucks.json
 
 const U = (x) => Math.round(Number(x) * 100); // сотые доли кг / мин
 const URGENT = 85;
@@ -166,15 +164,4 @@ export function verifyPlan(shift, lists) {
     }
   });
   return { violations, duplicates };
-}
-
-// CLI
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const file = process.argv[2];
-  if (!file) {
-    console.error('Использование: node experiments/bruteforce.js <смена.json>');
-    process.exit(1);
-  }
-  const shift = JSON.parse(readFileSync(file, 'utf8'));
-  console.log(JSON.stringify(bruteForce(shift), null, 2));
 }

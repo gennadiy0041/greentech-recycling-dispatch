@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Вывоз вторсырья · Диспетчерская</title>
+    <meta name="description" content="Диспетчерская панель вывоза вторсырья: совместный план рейсов двух машин с объяснением выбора. IT Fest 2026, Co-Pilot, GreenTech." />
+    <link rel="icon" href="web/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="web/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 7.2h22" stroke="#f2f1ec" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M13 3.6h6" stroke="#f2f1ec" stroke-width="2.2" stroke-linecap="round" />
+            <rect x="7.4" y="10" width="17.2" height="19" rx="2.6" fill="none" stroke="#f2f1ec" stroke-width="2.2" />
+            <rect x="10.2" y="14.2" width="11.6" height="12" rx="1" fill="#ff4d12" />
+            <path d="M9.6 13.1h12.8" stroke="#ff4d12" stroke-width="1.4" stroke-dasharray="2 1.6" />
+          </svg>
+          <div>
+            <div class="brand-title">Вывоз вторсырья</div>
+            <div class="brand-sub">Диспетчерская · GreenTech</div>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Разделы">
+          <button data-view="console" aria-current="page">Диспетчерская</button>
+          <button data-view="compare">Сравнение A · B · C</button>
+          <button data-view="checks">Контрольные прогоны</button>
+        </nav>
+        <div class="topbar-right">
+          <label class="preset">Смена
+            <select id="preset" aria-label="Загрузить смену"></select>
+          </label>
+          <button class="icon-btn" data-action="import" title="Загрузить смену из JSON или CSV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" /><path d="M4 15v5h16v-5" /></svg>
+            Импорт
+          </button>
+          <button class="icon-btn" data-action="export" title="Выгрузить смену, план и журнал в JSON">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" /><path d="M4 15v5h16v-5" /></svg>
+            Экспорт
+          </button>
+          <button class="icon-btn" data-action="reset" title="Вернуть исходные данные выбранной смены">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 107.5-7.5A7.4 7.4 0 006.6 6.8" /><path d="M4.5 3.5v4.5H9" /></svg>
+            Сброс
+          </button>
+          <input type="file" id="import-file" accept=".json,.csv" hidden />
+        </div>
+      </header>
+      <main id="view"></main>
+    </div>
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <script type="module" src="web/app.js"></script>
+  </body>
+</html>
