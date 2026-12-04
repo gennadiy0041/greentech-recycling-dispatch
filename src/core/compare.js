@@ -6,7 +6,8 @@
 //   3) меньше суммарное время заездов;
 //   4) при полном совпадении — список ID, первый по алфавиту.
 // Для двух машин п. 4 задание оставляет на усмотрение («допустим любой оптимальный план»).
-// Чтобы результат был воспроизводимым, берём общий список ID по алфавиту, затем список М1, затем М2.
+// Чтобы результат был воспроизводимым, берём общий список ID по алфавиту, а при одном и том же
+// наборе — распределение, где первая (по ID) различающаяся точка отдана машине с меньшим номером.
 
 export function compareIds(a, b) {
   // Посимвольное сравнение: не зависит от локали браузера и одинаково в Node.
@@ -38,9 +39,15 @@ export function compareOutcomes(a, b) {
   const unionB = sortIds(b.lists.flat());
   const byUnion = compareIdLists(unionA, unionB);
   if (byUnion !== 0) return byUnion;
-  for (let t = 0; t < Math.max(a.lists.length, b.lists.length); t += 1) {
-    const c = compareIdLists(sortIds(a.lists[t] ?? []), sortIds(b.lists[t] ?? []));
-    if (c !== 0) return c;
+  const truckOf = (o) => {
+    const m = new Map();
+    o.lists.forEach((ids, t) => ids.forEach((id) => m.set(id, t)));
+    return m;
+  };
+  const ta = truckOf(a);
+  const tb = truckOf(b);
+  for (const id of unionA) {
+    if (ta.get(id) !== tb.get(id)) return ta.get(id) - tb.get(id);
   }
   return 0;
 }

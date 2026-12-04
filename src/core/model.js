@@ -6,7 +6,7 @@ import { hasAtMostTwoDecimals } from './units.js';
 
 export const URGENT_THRESHOLD = 85; // срочная точка: заполнение от 85 % включительно
 export const MAX_TRUCKS = 2;
-export const MAX_POINTS = 24;
+export const MAX_POINTS = 16; // точный расчёт двух рейсов остаётся мгновенным (см. tests/solver-vs-bruteforce)
 
 export const isUrgent = (fill) => fill >= URGENT_THRESHOLD;
 

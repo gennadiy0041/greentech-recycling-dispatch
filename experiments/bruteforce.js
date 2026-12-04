@@ -121,9 +121,12 @@ function alphaLess(free, a, b) {
     if (la[i] !== lb[i]) return la[i] < lb[i];
   }
   if (la.length !== lb.length) return la.length < lb.length;
-  // одинаковый общий список — сравниваем список первой машины
-  const t1 = (digits) => free.filter((_, i) => digits[i] === 1).map((p) => p.id).sort().join(',');
-  return t1(a) < t1(b);
+  // тот же набор точек — первая по ID точка с разной машиной достаётся машине с меньшим номером
+  const order = free.map((p, i) => [p.id, i]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  for (const [, i] of order) {
+    if (a[i] !== b[i]) return a[i] > 0 && (b[i] === 0 || a[i] < b[i]);
+  }
+  return false;
 }
 
 /**

@@ -118,7 +118,8 @@ export function whyNotMoreUrgent(shift, plan, { top = 3 } = {}) {
   }
   const combos = [];
   const pick = [];
-  const LIMIT = 3000;
+  // бюджет: наборы × распределения по машинам — чтобы объяснение не тормозило на больших сменах
+  const LIMIT = Math.max(1, Math.floor(200000 / caps.length ** size));
   const rec = (start) => {
     if (combos.length >= LIMIT) return;
     if (pick.length === size) {
@@ -176,7 +177,7 @@ export function whyNotMoreUrgent(shift, plan, { top = 3 } = {}) {
     };
   });
   results.sort((a, b) => a.score - b.score || a.ids.join().localeCompare(b.ids.join()));
-  return { allUrgentPlanned: false, target: size, sets: results.slice(0, top), checked: combos.length };
+  return { allUrgentPlanned: false, target: size, sets: results.slice(0, top), checked: combos.length, truncated: combos.length >= LIMIT };
 }
 
 /** Короткое текстовое пояснение, почему отложенную точку нельзя добавить в план. */

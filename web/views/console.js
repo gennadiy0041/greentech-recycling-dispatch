@@ -200,6 +200,8 @@ export function renderCommitBar(state) {
 }
 
 function fieldName(path, state) {
+  if (path === 'points') return 'Контейнеры';
+  if (path === 'trucks') return 'Парк';
   const [kind, index, field] = path.split('.');
   if (kind === 'trucks') return `${truckLabel(Number(index))} · ${field === 'massLimit' ? 'масса' : 'время'}`;
   if (kind === 'points') {
@@ -248,7 +250,9 @@ export function renderVerdict(state) {
     ? state.errors.length
       ? 'Ошибка ввода · показан последний корректный план'
       : 'Данные изменены · план по прежним условиям'
-    : verified?.ok
+    : state.plan && state.plan.stats.exact === false
+      ? 'Перебор прерван по времени · показан лучший найденный план'
+      : verified?.ok
       ? `Оптимально · сверено перебором ${verified.enumerated.toLocaleString('ru-RU')} вариантов`
       : verified
         ? 'Расхождение с перебором!'

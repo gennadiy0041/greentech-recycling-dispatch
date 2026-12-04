@@ -177,7 +177,7 @@ export function assemblePlan(shift, state, raw, { algorithm, elapsedMs = 0 }) {
     totals,
     // Нет ни одного нового заезда, хотя свободные точки есть.
     noFeasibleVisits: plannedPoints === 0 && state.free.length > 0,
-    stats: { elapsedMs, nodes: raw.nodes ?? 0, freePoints: state.items.length },
+    stats: { elapsedMs, nodes: raw.nodes ?? 0, freePoints: state.items.length, exact: raw.exact !== false },
     raw: { urgent: raw.urgent, mass: raw.mass, time: raw.time, lists: raw.lists },
   };
 }

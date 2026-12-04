@@ -63,10 +63,8 @@ test('режим C = полный перебор на 600 случайных с�
       [ref.urgent, ref.mass, ref.time],
       `смена #${round}: ${JSON.stringify(input)}`,
     );
-    if (shift.trucks.length === 1) {
-      // для одной машины задание фиксирует и правило равенства — алфавитный список ID
-      assert.deepEqual(plan.raw.lists, ref.lists, `смена #${round}: правило алфавита`);
-    }
+    // правило равенства тоже совпадает: алфавитный список ID (для двух машин — затем М1 раньше М2)
+    assert.deepEqual(plan.raw.lists, ref.lists, `смена #${round}: правило равенства`);
     checked += 1;
   }
   assert.equal(checked, 600);
@@ -86,12 +84,22 @@ test('режимы A, B, C не превышают лимиты и не назн
   }
 });
 
-test('крупная смена (18 точек, 2 машины) решается точно и быстро', () => {
+test('предельная смена (16 точек, 2 машины) считается быстро и точно при разных лимитах', () => {
   const rand = rng(42);
-  const shift = parseShift(randomShift(rand, { trucks: 2, points: 18, withCompleted: false }));
-  const started = performance.now();
-  const plan = planShift(shift, { algorithm: 'C' });
-  const elapsed = performance.now() - started;
-  assert.ok(elapsed < 2000, `решение заняло ${elapsed.toFixed(1)} мс`);
-  assert.deepEqual(verifyPlan(shift, plan.raw.lists), { violations: [], duplicates: 0 });
+  for (const [m1, t1, m2, t2] of [[40, 30, 50, 40], [60, 60, 90, 90], [90, 80, 120, 100], [200, 200, 300, 300]]) {
+    for (let round = 0; round < 5; round += 1) {
+      const input = randomShift(rand, { trucks: 2, points: 16, withCompleted: false });
+      input.trucks[0].massLimit = m1;
+      input.trucks[0].timeLimit = t1;
+      input.trucks[1].massLimit = m2;
+      input.trucks[1].timeLimit = t2;
+      const shift = parseShift(input);
+      const started = performance.now();
+      const plan = planShift(shift, { algorithm: 'C' });
+      const elapsed = performance.now() - started;
+      assert.ok(elapsed < 1500, `лимиты ${m1}/${t1}, ${m2}/${t2}: решение заняло ${elapsed.toFixed(0)} мс`);
+      assert.equal(plan.stats.exact, true, 'оптимальность доказана, бюджет перебора не исчерпан');
+      assert.deepEqual(verifyPlan(shift, plan.raw.lists), { violations: [], duplicates: 0 });
+    }
+  }
 });
