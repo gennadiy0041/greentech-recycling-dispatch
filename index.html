@@ -30,20 +30,20 @@
           <button data-view="checks">Контрольные прогоны</button>
         </nav>
         <div class="topbar-right">
-          <label class="preset">Смена
+          <label class="preset"><span class="preset-label">Смена</span>
             <select id="preset" aria-label="Загрузить смену"></select>
           </label>
           <button class="icon-btn" data-action="import" title="Загрузить смену из JSON или CSV">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" /><path d="M4 15v5h16v-5" /></svg>
-            Импорт
+            <span class="lbl">Импорт</span>
           </button>
           <button class="icon-btn" data-action="export" title="Выгрузить смену, план и журнал в JSON">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" /><path d="M4 15v5h16v-5" /></svg>
-            Экспорт
+            <span class="lbl">Экспорт</span>
           </button>
           <button class="icon-btn" data-action="reset" title="Вернуть исходные данные выбранной смены">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 107.5-7.5A7.4 7.4 0 006.6 6.8" /><path d="M4.5 3.5v4.5H9" /></svg>
-            Сброс
+            <span class="lbl">Сброс</span>
           </button>
           <input type="file" id="import-file" accept=".json,.csv" hidden />
         </div>

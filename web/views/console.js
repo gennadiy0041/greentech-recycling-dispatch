@@ -634,13 +634,18 @@ function logEvent(e) {
   const changes = e.changes?.length
     ? `<div>${e.changes.map((c) => esc(c.text)).join('; ')}</div>`
     : '';
-  const diff = e.diff?.changed
-    ? `<div>${e.diff.trucks
-        .filter((x) => x.added.length || x.removed.length)
-        .map(
-          (x) =>
-            `${r.trucks.length > 1 ? esc(truckLabel(r.trucks.findIndex((t) => t.id === x.truckId))) + ': ' : ''}${x.removed.length ? '−' + x.removed.join(', −') : ''}${x.removed.length && x.added.length ? ' ' : ''}${x.added.length ? '+' + x.added.join(', +') : ''}`,
-        )
+  const diffRows = (e.diff?.trucks ?? []).filter((x) => x.added.length || x.removed.length || x.completed?.length);
+  const diff = diffRows.length
+    ? `<div>${diffRows
+        .map((x) => {
+          const who = r.trucks.length > 1 ? `${truckLabel(r.trucks.findIndex((t) => t.id === x.truckId))}: ` : '';
+          const parts = [
+            ...(x.completed ?? []).map((id) => `✓${id} в историю`),
+            ...x.removed.map((id) => `−${id}`),
+            ...x.added.map((id) => `+${id}`),
+          ];
+          return `${esc(who)}${esc(parts.join(' '))}`;
+        })
         .join('; ')}</div>`
     : '';
   return `

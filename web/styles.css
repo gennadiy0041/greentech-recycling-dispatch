@@ -143,6 +143,7 @@ button {
 }
 
 .nav button {
+  white-space: nowrap;
   background: none;
   border: 0;
   color: #a9aca2;
@@ -2282,4 +2283,23 @@ tr:hover .row-action,
 
 .data-table td .small {
   white-space: nowrap;
+}
+
+@media (max-width: 1480px) {
+  .topbar {
+    gap: 18px;
+  }
+  .nav button {
+    padding: 0 10px;
+  }
+  .icon-btn .lbl,
+  .preset-label {
+    display: none;
+  }
+  .icon-btn {
+    padding: 0 9px;
+  }
+  .preset select {
+    max-width: 240px;
+  }
 }

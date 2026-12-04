@@ -52,6 +52,8 @@ export function conditionsOf(shift) {
 /** Разница двух планов по машинам: что добавлено, что снято. */
 export function diffPlans(prev, next) {
   if (!prev) return null;
+  // Точка, ставшая выполненной, не «снята» с плана — она перешла в историю.
+  const nowDone = new Set(next.trucks.flatMap((t) => t.completed.map((c) => c.id)));
   const changes = next.trucks.map((t, i) => {
     const before = new Set((prev.trucks[i]?.planned ?? []).map((p) => p.id));
     const after = new Set(t.planned.map((p) => p.id));
@@ -59,7 +61,8 @@ export function diffPlans(prev, next) {
       truckId: t.id,
       truckName: t.name,
       added: [...after].filter((id) => !before.has(id)).sort(compareIds),
-      removed: [...before].filter((id) => !after.has(id)).sort(compareIds),
+      removed: [...before].filter((id) => !after.has(id) && !nowDone.has(id)).sort(compareIds),
+      completed: [...before].filter((id) => nowDone.has(id)).sort(compareIds),
     };
   });
   const d = (a, b) => Math.round((a - b) * 100) / 100;
