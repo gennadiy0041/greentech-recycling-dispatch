@@ -84,6 +84,7 @@ function presetSelect() {
 function loadPreset(key, { reason = 'Загрузка смены' } = {}) {
   const preset = state.presets.find((p) => p.key === key);
   if (!preset) return;
+  document.activeElement?.blur?.();
   state.presetKey = key;
   const data = clone(preset.data);
   data.completed ??= [];
@@ -123,7 +124,14 @@ function recalc(title = 'Пересчёт плана', { kind = 'calc' } = {}) {
   const noChanges = kind === 'calc' && prevShift && changes.length === 0;
   pushLog({
     kind: state.plan.trucks.some((t) => t.locked) ? 'warn' : kind === 'load' ? 'calc' : kind,
-    title: kind === 'load' ? `${title}: ${checked.shift.name}` : noChanges ? 'Повторный расчёт без изменений' : title,
+    title:
+      kind === 'load'
+        ? `${title}: ${checked.shift.name}`
+        : noChanges
+          ? 'Повторный расчёт без изменений'
+          : title === 'Пересчёт плана' && changes.length
+            ? `Пересчёт: ${changes[0].text.charAt(0).toLowerCase()}${changes[0].text.slice(1)}${changes.length > 1 ? ` и ещё ${changes.length - 1}` : ''}`
+            : title,
     changes,
     diff: kind === 'load' ? null : diff,
   });
@@ -623,6 +631,7 @@ window.__dispatch = { state, loadPreset, recalc, complete, undo };
 function openScenario(checkKey) {
   const check = state.checks?.find((c) => c.key === checkKey);
   if (!check) return;
+  document.activeElement?.blur?.();
   state.view = 'console';
   state.presetKey = check.preset;
   document.getElementById('preset').value = check.preset;

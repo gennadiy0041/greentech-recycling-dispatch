@@ -149,6 +149,19 @@ docs/                      журнал ИИ, описание проекта, �
 - Данные смены хранятся в `localStorage` браузера; для переноса используйте «Экспорт»/«Импорт» JSON.
 - Порог срочности 85 % задан кейсом и не настраивается в интерфейсе.
 
+## Материалы сдачи
+
+| Материал | Файл |
+|---|---|
+| Описание проекта (4 страницы) | [`docs/description.pdf`](docs/description.pdf) · исходник `docs/description.html` |
+| Презентация (7 слайдов) | [`docs/presentation.pdf`](docs/presentation.pdf) · исходник `docs/slides.html` |
+| Резервное видео (1:29, 1080p) | записывается `scripts/record-demo.cjs`, файл загружается на сайт хакатона |
+| Журнал ИИ | [`docs/ai-journal.md`](docs/ai-journal.md) — записи в формате семи полей |
+
+PDF и видео пересобираются из текущей версии (нужны Microsoft Edge и `npm i --no-save playwright-core`;
+приложению эти инструменты не нужны): `node scripts/build-pdf.cjs …` и `node scripts/record-demo.cjs …` —
+команды в заголовках скриптов.
+
 ## Журнал ИИ
 
 Реальные запросы к ИИ, результаты и проверки — [`docs/ai-journal.md`](docs/ai-journal.md).

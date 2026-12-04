@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Презентация · Вывоз вторсырья · GreenTech</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  :root {
+    --bg:#ebe9e2; --card:#fdfcfa; --ink:#131513; --ink2:#3b3f3a; --ink3:#74786f; --line:#d3cfc3;
+    --urgent:#ff4d12; --urgent-ink:#c73500; --m1:#2f53e0; --m2:#0b7d6c; --ok:#10744a; --danger:#d0203c;
+    --display:'Bahnschrift SemiCondensed', Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif;
+    --text:'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #555; }
+  body { font-family: var(--text); color: var(--ink); }
+  .slide {
+    width: 1920px; height: 1080px; position: relative; overflow: hidden;
+    background: var(--bg); padding: 96px 120px 90px; break-after: page;
+    background-image: radial-gradient(rgba(19,21,19,.07) 1.4px, transparent 1.6px); background-size: 28px 28px;
+  }
+  .slide.dark { background: #121412; color: #f2f1ec; background-image: radial-gradient(rgba(255,255,255,.06) 1.4px, transparent 1.6px); }
+  .eyebrow { font-size: 22px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink3); }
+  .dark .eyebrow { color: #9a9d94; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -.005em; }
+  h1 { font-size: 104px; line-height: .98; }
+  h2 { font-size: 68px; line-height: 1.02; margin-top: 14px; max-width: 1500px; }
+  h3 { font-size: 34px; }
+  p { margin: 0; }
+  .lead { font-size: 32px; line-height: 1.4; color: var(--ink2); max-width: 1400px; margin-top: 26px; }
+  .dark .lead { color: #c9cbc3; }
+  .num { position: absolute; right: 120px; top: 96px; font-family: var(--display); font-size: 26px; color: var(--ink3); }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 44px; display: flex; justify-content: space-between; font-size: 18px; color: var(--ink3); }
+  .bar { width: 120px; height: 10px; background: var(--urgent); margin-bottom: 34px; }
+  .shot { border-radius: 14px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.08); display: block; }
+  .row { display: grid; gap: 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 30px 34px; }
+  .big { font-family: var(--display); font-weight: 600; font-size: 120px; line-height: .9; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 40px; color: var(--ink3); font-weight: 500; margin-left: 8px; }
+  .label { font-size: 20px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
+  .tag { display: inline-grid; place-items: center; min-width: 64px; height: 44px; padding: 0 12px; border-radius: 8px; color: #fff; font-family: var(--display); font-weight: 700; font-size: 26px; vertical-align: middle; }
+  .t1 { background: var(--m1); } .t2 { background: var(--m2); }
+  .chip { display: inline-block; font-family: 'Cascadia Mono', Consolas, monospace; font-weight: 700; font-size: 26px; padding: 4px 14px; border-radius: 8px; color: #fff; }
+  .u { color: var(--urgent-ink); }
+  ul.clean { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; font-size: 28px; line-height: 1.35; color: var(--ink2); }
+  ul.clean li { padding-left: 34px; position: relative; }
+  ul.clean li::before { content: ''; position: absolute; left: 0; top: 14px; width: 16px; height: 16px; border-radius: 4px; background: var(--urgent); }
+  .ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 50px; }
+  .step { background: var(--card); border: 1px solid var(--line); padding: 30px 30px 34px; position: relative; }
+  .step:first-child { border-radius: 16px 0 0 16px; }
+  .step:last-child { border-radius: 0 16px 16px 0; }
+  .step .n { font-family: var(--display); font-size: 30px; color: var(--urgent); font-weight: 700; }
+  .step h3 { font-size: 42px; margin-top: 10px; }
+  .step p { font-size: 24px; color: var(--ink2); margin-top: 12px; line-height: 1.35; }
+  .funnel { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 36px; }
+  .f { padding: 22px 24px; border: 1px solid var(--line); background: var(--card); border-left: 0; }
+  .f:first-child { border-left: 1px solid var(--line); border-radius: 12px 0 0 12px; }
+  .f:last-child { background: var(--ink); color: #fff; border-color: var(--ink); border-radius: 0 12px 12px 0; }
+  .f b { font-family: var(--display); font-size: 64px; line-height: 1; display: block; }
+  .f span { font-size: 21px; color: var(--ink3); display: block; margin-top: 8px; }
+  .f:last-child span { color: #b9bcb3; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 26px; }
+  table.t th { text-align: left; font-size: 17px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); padding: 0 16px 12px; border-bottom: 2px solid var(--ink2); }
+  table.t td { padding: 16px; border-bottom: 1px solid var(--line); }
+  table.t td.r, table.t th.r { text-align: right; }
+  .ok { color: var(--ok); font-weight: 700; } .bad { color: var(--danger); font-weight: 700; }
+  .arrow { font-family: var(--display); font-size: 80px; color: var(--urgent); align-self: center; text-align: center; }
+  .callout { position: absolute; background: var(--ink); color: #fff; font-size: 22px; line-height: 1.3; padding: 14px 18px; border-radius: 10px; max-width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  .callout b { color: var(--urgent); font-family: var(--display); font-size: 26px; margin-right: 6px; }
+  .mono { font-family: 'Cascadia Mono', Consolas, monospace; }
+</style>
+</head>
+<body>
+
+<!-- 1. Титул -->
+<section class="slide dark">
+  <div class="eyebrow">IT Fest 2026 · Co-Pilot · студенческая лига · GreenTech</div>
+  <div style="display:grid;grid-template-columns:1fr 820px;gap:70px;margin-top:70px;align-items:center">
+    <div>
+      <div class="bar"></div>
+      <h1>Вывоз вторсырья.<br>Диспетчерская</h1>
+      <p class="lead" style="font-size:34px">Совместный план двух машин: сначала максимум срочных контейнеров, затем масса и время. Каждый выбор объяснён, каждый расчёт проверен независимым перебором.</p>
+      <p style="margin-top:56px;font-size:24px;color:#9a9d94;line-height:1.6">Команда: &lt;название и участники&gt;<br>
+        github.com/gennadiy0041/greentech-recycling-dispatch<br>
+        Демо: gennadiy0041.github.io/greentech-recycling-dispatch</p>
+    </div>
+    <img class="shot" src="screenshots/03-breakdown-c-plus-d-65kg.png" style="width:820px">
+  </div>
+</section>
+
+<!-- 2. Задача -->
+<section class="slide">
+  <div class="num">02</div>
+  <div class="eyebrow">Задача и пользователь</div>
+  <h2>Переполненный контейнер не должен остаться на завтра</h2>
+  <div class="row" style="grid-template-columns:1.05fr 1fr;margin-top:56px;align-items:start">
+    <ul class="clean">
+      <li><b>Диспетчер кампуса</b> выпускает одну или две машины. У каждой — свой предел массы и времени.</li>
+      <li>Заезд — отдельный рейс «база → точка → база», партия забирается целиком, точка — одной машиной.</li>
+      <li><b>Срочная точка</b> — заполнение от 85 %. Если брать точки по порядку таблицы, срочная может не поместиться.</li>
+      <li>По ходу смены машина ломается или сокращается время — план нужно пересчитать, не потеряв выполненные заезды.</li>
+    </ul>
+    <div class="card">
+      <div class="label">Пример задания · 45 кг и 35 мин</div>
+      <table class="t" style="margin-top:18px">
+        <tr><th>Точка</th><th class="r">Запол.</th><th class="r">кг</th><th class="r">мин</th></tr>
+        <tr><td>A · Корпус 1</td><td class="r u">90 %</td><td class="r">30</td><td class="r">15</td></tr>
+        <tr><td>B · Столовая</td><td class="r u">95 %</td><td class="r">20</td><td class="r">20</td></tr>
+        <tr><td>C · Общежитие</td><td class="r u">88 %</td><td class="r">25</td><td class="r">15</td></tr>
+        <tr><td>D · Корпус 2</td><td class="r">60 %</td><td class="r">10</td><td class="r">10</td></tr>
+      </table>
+      <p style="font-size:26px;margin-top:22px;line-height:1.4">По порядку: <b>A + D</b> — 1 срочная.<br>Оптимально: <b>B + C</b> — <span class="u"><b>2 срочные</b></span>, 45 кг, 35 мин.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Кейс GreenTech, стр. 11–14</span><span>Вывоз вторсырья · диспетчерская</span></div>
+</section>
+
+<!-- 3. Продукт -->
+<section class="slide" style="padding-top:80px">
+  <div class="num">03</div>
+  <div class="eyebrow">Решение · один экран диспетчера</div>
+  <h2 style="font-size:58px">Ввод, план, загрузка машин и объяснение — рядом</h2>
+  <div style="position:relative;margin-top:40px">
+    <img class="shot" src="screenshots/01-plan-two-trucks.png" style="width:1300px">
+    <div class="callout" style="left:1340px;top:10px"><b>1</b>Точки и лимиты редактируются в таблице; ошибка ввода подсвечивает поле, последний корректный план остаётся</div>
+    <div class="callout" style="left:1340px;top:200px"><b>2</b>Итоги парка: срочные, масса, время — с разницей после пересчёта</div>
+    <div class="callout" style="left:1340px;top:350px"><b>3</b>Полосы массы и времени каждой машины: лимит, остаток, превышение</div>
+    <div class="callout" style="left:1340px;top:500px"><b>4</b>«Выполнен» фиксирует заезд; план пересчитывается по остатку</div>
+    <div class="callout" style="left:1340px;top:650px"><b>5</b>Почему этот план: воронка критериев, альтернативы, какой лимит мешает</div>
+  </div>
+</section>
+
+<!-- 4. Логика -->
+<section class="slide">
+  <div class="num">04</div>
+  <div class="eyebrow">Как принимается решение</div>
+  <h2>Четыре правила по порядку и точный совместный расчёт</h2>
+  <div class="ladder">
+    <div class="step"><div class="n">01</div><h3>Срочные ↑</h3><p>Максимум точек с заполнением ≥ 85 % по всему парку</p></div>
+    <div class="step"><div class="n">02</div><h3>Масса ↑</h3><p>При равной срочности — больше вывезенных килограммов</p></div>
+    <div class="step"><div class="n">03</div><h3>Время ↓</h3><p>При равной массе — меньше суммарное время заездов</p></div>
+    <div class="step"><div class="n">04</div><h3>Алфавит ID</h3><p>При полном совпадении — воспроизводимый выбор</p></div>
+  </div>
+  <div class="row" style="grid-template-columns:1fr 1fr;margin-top:56px">
+    <ul class="clean">
+      <li>Метод ветвей и границ: каждая точка — «М1 / М2 / пропустить», ветка отсекается только при строго худшей оценке.</li>
+      <li>Выполненные заезды фиксируют массу и время, расчёт идёт по остатку; лимит ниже израсходованного — превышение и запрет.</li>
+    </ul>
+    <ul class="clean">
+      <li>Целые сотые доли кг и мин: в сравнении с лимитом нет ошибок плавающей точки.</li>
+      <li>Одно ядро без зависимостей для интерфейса, консоли, тестов и эксперимента.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5. Сценарий защиты -->
+<section class="slide">
+  <div class="num">05</div>
+  <div class="eyebrow">Сценарий защиты · поломка после старта</div>
+  <h2>М1 уже забрала A, лимит М2 — с 35 до 25 минут</h2>
+  <div class="row" style="grid-template-columns:1fr 120px 1fr;margin-top:54px;gap:24px">
+    <div class="card">
+      <div class="label">Было · М1 30/20, М2 45/35</div>
+      <p style="font-size:34px;margin-top:22px"><span class="tag t1">М1</span>&nbsp; A &nbsp;&nbsp; <span class="tag t2">М2</span>&nbsp; B + C</p>
+      <div style="display:flex;gap:60px;margin-top:30px">
+        <div><div class="big u">3</div><div class="label" style="margin-top:8px">срочные</div></div>
+        <div><div class="big">75<small>кг</small></div><div class="label" style="margin-top:8px">масса</div></div>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card" style="border:2px solid var(--ink)">
+      <div class="label">Стало · A выполнена, М2 25 мин</div>
+      <p style="font-size:34px;margin-top:22px"><span class="tag t1">М1</span>&nbsp; A✓ &nbsp;&nbsp; <span class="tag t2">М2</span>&nbsp; <b>C + D</b></p>
+      <div style="display:flex;gap:60px;margin-top:30px">
+        <div><div class="big u">2</div><div class="label" style="margin-top:8px">срочные</div></div>
+        <div><div class="big">65<small>кг</small></div><div class="label" style="margin-top:8px">масса</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="funnel">
+    <div class="f"><b>5</b><span>допустимых вариантов</span></div>
+    <div class="f"><b>3</b><span>с максимумом срочных — 1 новая</span></div>
+    <div class="f"><b>1</b><span>максимум массы — 35 кг</span></div>
+    <div class="f"><b>1</b><span>минимум времени — 25 мин</span></div>
+    <div class="f"><b>C + D</b><span>B не помещается: М1 — 0 кг, М2 — 0 мин свободно</span></div>
+  </div>
+  <div class="row" style="grid-template-columns:1fr 1fr;margin-top:34px;gap:34px">
+    <div class="card" style="padding:22px 28px"><div class="label">В интерфейсе</div>
+      <p style="font-size:24px;margin-top:10px;line-height:1.45">«Выполнен» у A в карточке М1 → время М2: 35 → 25 → Enter. Журнал смены хранит условия до и после.</p></div>
+    <div class="card" style="padding:22px 28px"><div class="label">Из консоли</div>
+      <p class="mono" style="font-size:21px;margin-top:12px;line-height:1.5">node cli.js data/presets/control-two-trucks.json<br>&nbsp;&nbsp;--done A:M1 --set M2.timeLimit=25</p></div>
+  </div>
+</section>
+
+<!-- 6. Проверки и эксперимент -->
+<section class="slide" style="padding-top:80px">
+  <div class="num">06</div>
+  <div class="eyebrow">Проверки и сравнительный эксперимент</div>
+  <h2>Совместный план оптимален в 12 из 12 сценариев</h2>
+  <div class="row" style="grid-template-columns:1.15fr 1fr;margin-top:46px;align-items:start">
+    <div class="card">
+      <table class="t">
+        <tr><th>Режим · 4 смены × 3 прогона</th><th class="r">Оптимальных</th><th class="r">Потеряно срочных</th></tr>
+        <tr><td>A — по порядку ID</td><td class="r bad">5 / 12</td><td class="r">3</td></tr>
+        <tr><td>B — сначала М2, затем М1</td><td class="r bad">6 / 12</td><td class="r">4</td></tr>
+        <tr><td><b>C — совместная оптимизация</b></td><td class="r ok">12 / 12</td><td class="r">0</td></tr>
+      </table>
+      <p style="font-size:24px;color:var(--ink2);margin-top:22px;line-height:1.4">Эталон — независимый полный перебор 3ⁿ назначений. Нарушений лимитов и повторных назначений: 0 из 36 планов.</p>
+    </div>
+    <div>
+      <div style="display:flex;gap:44px">
+        <div><div class="big">28</div><div class="label" style="margin-top:8px">тестов</div></div>
+        <div><div class="big">600</div><div class="label" style="margin-top:8px">случайных смен = перебор</div></div>
+        <div><div class="big">9/9</div><div class="label" style="margin-top:8px">прогонов задания</div></div>
+      </div>
+      <div class="card" style="margin-top:36px">
+        <div class="label">Где раздельный выбор проиграл · S2-R1</div>
+        <p style="font-size:25px;line-height:1.4;margin-top:14px">М2 первой берёт A + B + D и забирает A, которую могла взять М1. М1 вмещает одну срочную из двух — <b class="u">C · Общежитие 2 (95 %) остаётся</b>. Совместно: М1 = A + E, М2 = B + C — +1 срочная.</p>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:24px;padding:18px 30px 20px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="label">Матрица 12 сценариев · зелёный — совпал с эталоном</div>
+      <div style="font-size:19px;color:var(--ink3)">R1 исходный · R2 лимит М2 −5 мин · R3 первый заезд выполнен и −5 мин</div></div>
+    <div id="matrix" style="display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:16px"></div>
+  </div>
+  <div class="foot"><span>Отчёт: experiments/results/report.md · строки: results.csv</span><span>npm run experiment</span></div>
+</section>
+
+<!-- 7. ИИ и итог -->
+<section class="slide dark">
+  <div class="num" style="color:#9a9d94">07</div>
+  <div class="eyebrow">Работа с ИИ и итог</div>
+  <h2 style="color:#fff">ИИ писал код — мы проверяли каждое число</h2>
+  <div class="row" style="grid-template-columns:1fr 1fr;margin-top:56px">
+    <ul class="clean" style="color:#d6d8d0">
+      <li>Точность решателя — по независимому перебору, который не использует его код.</li>
+      <li>Каждое ожидание контрольных прогонов сверено с документом; сценарий защиты пройден через интерфейс.</li>
+      <li>Проверка нашла и исправила: ложный вывод отчёта «потеряна срочная», нулевую ширину полос загрузки, падение эталона в браузере, ошибку рода, риск плавающей точки.</li>
+    </ul>
+    <div>
+      <div class="label" style="color:#9a9d94">Повторить за 2 минуты</div>
+      <p style="font-size:28px;line-height:1.55;margin-top:16px;color:#e7e6e0" class="mono">npm start<br>npm test<br>npm run experiment</p>
+      <p style="font-size:26px;line-height:1.5;margin-top:34px;color:#c9cbc3">Демо: gennadiy0041.github.io/<br>greentech-recycling-dispatch<br><br>Журнал ИИ — docs/ai-journal.md</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Матрица строится из фактических результатов эксперимента (npm run experiment).
+  fetch('../experiments/results/results.json').then((r) => r.json()).then((data) => {
+    const box = document.getElementById('matrix');
+    const shifts = [...new Set(data.scenarios.map((x) => x.shift))];
+    box.innerHTML = shifts.map((sh) => {
+      const runs = data.scenarios.filter((x) => x.shift === sh);
+      const cells = runs.map((r) => `<div style="display:flex;align-items:center;gap:8px"><span style="font-family:var(--display);font-size:22px;color:var(--ink3);width:34px">${r.run}</span>${['A','B','C'].map((m) => `<span style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:7px;font-family:var(--display);font-weight:700;font-size:20px;color:#fff;background:${r.modes[m].optimal ? 'var(--ok)' : 'var(--danger)'}">${m}</span>`).join('')}</div>`).join('');
+      const title = runs[0].title.split(' · ').slice(0, 2).join(' · ');
+      return `<div><div style="font-family:var(--display);font-weight:600;font-size:25px;margin-bottom:10px">${title}</div><div style="display:grid;gap:8px">${cells}</div></div>`;
+    }).join('');
+  });
+</script>
+</body>
+</html>

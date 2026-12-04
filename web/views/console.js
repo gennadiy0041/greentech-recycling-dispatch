@@ -218,7 +218,7 @@ export function renderPlan(state) {
   const fleet = plan.trucks.length > 1;
   const label = plan.trucks
     .map((t) => {
-      const all = [...t.completed.map((c) => c.id), ...t.planned.map((p) => p.id)];
+      const all = [...t.completed.map((c) => `${c.id}✓`), ...t.planned.map((p) => p.id)];
       const txt = all.length ? all.join(' + ') : 'без заездов';
       return fleet ? `${truckLabel(t.index)}: ${txt}` : txt;
     })
