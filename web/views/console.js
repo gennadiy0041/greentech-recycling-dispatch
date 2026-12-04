@@ -228,20 +228,10 @@ export function renderPlan(state) {
   return `
     <div class="plan-head">
       <div>
-        <p class="eyebrow">План ${fleet ? 'двух рейсов' : 'рейса'} · совместная оптимизация</p>
+        <p class="eyebrow">${fleet ? 'План двух рейсов · совместная оптимизация' : 'План рейса · точная оптимизация'}</p>
         <h2>${esc(label)}</h2>
       </div>
-      <div class="verdict${stale ? ' is-stale' : ''}" title="${esc(verified?.title ?? '')}">
-        <span class="dot"></span>${
-          stale
-            ? 'Показан последний корректный план'
-            : verified?.ok
-              ? `Оптимально · сверено перебором ${verified.enumerated.toLocaleString('ru-RU')} вариантов`
-              : verified
-                ? 'Расхождение с перебором!'
-                : 'Точный метод ветвей и границ'
-        }
-      </div>
+      <div class="verdict${stale ? ' is-stale' : ''}" title="${esc(verified?.title ?? '')}">${renderVerdict(state)}</div>
     </div>
     ${plan.noFeasibleVisits ? emptyPlanBlock(plan) : ''}
     ${kpis(state)}
@@ -251,6 +241,21 @@ export function renderPlan(state) {
   `;
 }
 
+export function renderVerdict(state) {
+  const stale = state.dirty || state.errors.length > 0;
+  const verified = state.verification;
+  const text = stale
+    ? state.errors.length
+      ? 'Ошибка ввода · показан последний корректный план'
+      : 'Данные изменены · план по прежним условиям'
+    : verified?.ok
+      ? `Оптимально · сверено перебором ${verified.enumerated.toLocaleString('ru-RU')} вариантов`
+      : verified
+        ? 'Расхождение с перебором!'
+        : 'Точный метод ветвей и границ';
+  return `<span class="dot"></span>${text}`;
+}
+
 function emptyPlanBlock(plan) {
   const fleet = plan.trucks.length > 1;
   const shortest = [...plan.deferred].sort((a, b) => a.time - b.time)[0];
@@ -258,7 +263,15 @@ function emptyPlanBlock(plan) {
   const locked = plan.trucks.filter((t) => t.locked);
   let why = '';
   if (locked.length === plan.trucks.length) {
-    why = 'Все машины уже превысили лимит выполненными заездами — добавление заездов запрещено.';
+    const over = locked
+      .map((t) => {
+        const parts = [];
+        if (t.overflowMass > 0) parts.push(`${num(t.completedMass)} кг при лимите ${num(t.massLimit)} — превышение ${num(t.overflowMass)} кг`);
+        if (t.overflowTime > 0) parts.push(`${num(t.completedTime)} мин при лимите ${num(t.timeLimit)} — превышение ${num(t.overflowTime)} мин`);
+        return `${fleet ? truckLabel(t.index) + ': ' : ''}${parts.join('; ')}`;
+      })
+      .join('. ');
+    why = `Уже выполненные заезды превышают новый лимит (${over}). Добавление заездов запрещено.`;
   } else {
     const free = plan.trucks
       .filter((t) => !t.locked)
@@ -266,12 +279,13 @@ function emptyPlanBlock(plan) {
       .join('; ');
     why = `Ни один заезд не помещается в оставшиеся лимиты (${free}). Самый короткий заезд — ${esc(shortest.id)}, ${num(shortest.time)} мин; самая лёгкая партия — ${esc(lightest.id)}, ${num(lightest.mass)} кг.`;
   }
+  const hasHistory = plan.totals.completedPoints > 0;
   return `
     <div class="empty-plan">
       ${icon('ban')}
       <div>
-        <h3>Нет доступных заездов — план пуст</h3>
-        <div>${why} Итоги равны нулю${plan.totals.completedPoints ? ', кроме уже выполненных заездов' : ''}; прежний план снят.</div>
+        <h3>${hasHistory ? 'Новых заездов нет' : 'Нет доступных заездов — план пуст'}</h3>
+        <div>${why} ${hasHistory ? 'В итогах остаются только уже выполненные заезды' : 'Итоги равны нулю'}; прежний план снят.</div>
       </div>
     </div>`;
 }
@@ -339,7 +353,7 @@ function truckCard(t, plan) {
         </div>
         <div class="free">${
           t.locked
-            ? `<span style="color:var(--danger);font-weight:700">превышение</span><br><b style="color:var(--danger)">${num(t.overflowMass)} кг · ${num(t.overflowTime)} мин</b>`
+            ? `<span style="color:var(--danger);font-weight:700">превышение</span><br><b style="color:var(--danger)">${[t.overflowMass > 0 ? `${num(t.overflowMass)} кг` : '', t.overflowTime > 0 ? `${num(t.overflowTime)} мин` : ''].filter(Boolean).join(' · ')}</b>`
             : `остаток после рейса<br><b>${num(t.remainingMass)} кг · ${num(t.remainingTime)} мин</b>`
         }</div>
       </header>

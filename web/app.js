@@ -13,7 +13,7 @@ import {
   whyNotMoreUrgent,
 } from '../src/core/index.js';
 import { bruteForce } from '../experiments/bruteforce.js';
-import { renderCommitBar, renderInputs, renderLog, renderPlan } from './views/console.js';
+import { renderCommitBar, renderInputs, renderLog, renderPlan, renderVerdict } from './views/console.js';
 import { renderCompare } from './views/compare.js';
 import { renderChecks } from './views/checks.js';
 import { buildControlRuns } from '../src/checks/control-runs.js';
@@ -279,7 +279,10 @@ function refreshInputState() {
   const bar = document.getElementById('commit-bar');
   if (bar) bar.innerHTML = renderCommitBar(state);
   const verdict = document.querySelector('.verdict');
-  if (verdict) verdict.classList.toggle('is-stale', state.dirty);
+  if (verdict) {
+    verdict.classList.toggle('is-stale', state.dirty);
+    verdict.innerHTML = renderVerdict(state);
+  }
 }
 
 function changedPaths() {

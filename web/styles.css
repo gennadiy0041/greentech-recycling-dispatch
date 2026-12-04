@@ -251,6 +251,9 @@ main {
   padding: 18px 22px 40px;
   container-type: inline-size;
   container-name: plan;
+  background-image: radial-gradient(rgba(19, 21, 19, 0.07) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  background-attachment: local;
 }
 
 .pane-log {
@@ -761,8 +764,10 @@ tr:hover .row-action,
   bottom: 0;
   margin-top: auto;
   padding: 12px 20px 14px;
-  background: linear-gradient(to top, var(--surface) 75%, rgba(247, 246, 242, 0));
-  border-top: 1px solid var(--line);
+  background: var(--surface);
+  border-top: 1px solid var(--line-2);
+  box-shadow: 0 -10px 24px -14px rgba(19, 21, 19, 0.28);
+  z-index: 3;
 }
 
 .commit-row {
@@ -1219,10 +1224,13 @@ tr:hover .row-action,
 
 .over-zone {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  background: repeating-linear-gradient(-45deg, rgba(208, 32, 60, 0.18) 0 5px, rgba(208, 32, 60, 0.32) 5px 10px);
+  top: -3px;
+  bottom: -3px;
+  z-index: 2;
+  background: repeating-linear-gradient(-45deg, rgba(208, 32, 60, 0.55) 0 5px, rgba(208, 32, 60, 0.85) 5px 10px);
   border-radius: 0 5px 5px 0;
+  box-shadow: 0 0 0 2px var(--danger);
+  pointer-events: none;
 }
 
 .ticks {
@@ -2270,4 +2278,8 @@ tr:hover .row-action,
   font-size: 12px;
   color: var(--ink-3);
   line-height: 1.45;
+}
+
+.data-table td .small {
+  white-space: nowrap;
 }
