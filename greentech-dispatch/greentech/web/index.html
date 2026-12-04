@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вывоз вторсырья — план на смену</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div>
+      <h1>Вывоз вторсырья — план на смену</h1>
+      <p class="lead">Помощник по заполненности контейнеров строит самый выгодный маршрут для каждой машины.</p>
+    </div>
+    <div class="top-actions">
+      <a id="mapLink" class="btn ghost" href="/map">🗺 Карта контейнеров</a>
+      <button id="helpBtn" class="btn ghost">❓ Как пользоваться</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="help" class="card help" hidden>
+    <div class="card-head">
+      <h2>Как пользоваться</h2>
+      <button id="helpClose" class="btn ghost small">Понятно, скрыть</button>
+    </div>
+    <ol class="steps-help">
+      <li><b>Смотрите маршрут.</b> Вверху для каждой машины — остановки по порядку: 1, 2, 3… Помощник сам выбрал контейнеры по заполненности, весу и времени и сам расставил их в самом коротком порядке.</li>
+      <li><b>В течение смены.</b> Машина забрала контейнер — нажмите <b>«✓ Забрали»</b>. Маршрут пересчитается от того места, где машина сейчас.</li>
+      <li><b>Что-то поменялось?</b> Заполненность приходит сама с QR-кодов и датчиков. Лимиты машин и данные контейнеров — в разделе <b>«✏️ Данные смены»</b>: исправьте число, маршрут обновится, а уже забранное сохранится.</li>
+    </ol>
+    <div class="rule">
+      <b>Как система выбирает контейнеры:</b>
+      <ol>
+        <li>Сначала — <span class="badge urgent">⚠ СРОЧНО</span> переполненные (заполнены на 85% и больше), чтобы их не оставить на завтра.</li>
+        <li>Потом — чтобы увезти как можно больше килограммов.</li>
+        <li>Если варианты равны — тот, где меньше времени в пути.</li>
+        <li>Порядок объезда — самый короткий; срочные — в начале, если крюк небольшой (не больше 15 %).</li>
+      </ol>
+      Машина никогда не получит больше груза или поездок, чем позволяют её лимиты. Каждый контейнер забирает только одна машина.
+    </div>
+  </section>
+
+  <!-- Главное: маршрут на сегодня -->
+  <section class="card result">
+    <div class="route-head">
+      <h2>Маршрут на сегодня</h2>
+      <div class="row-q">
+        <span class="q">Машин:</span>
+        <div class="seg" role="group" aria-label="Сколько машин выезжает">
+          <button id="fleet1" class="btn">Одна</button>
+          <button id="fleet2" class="btn">Две</button>
+        </div>
+        <a id="routeMap" class="btn ghost" href="/map" hidden>🗺 Показать на карте</a>
+      </div>
+    </div>
+    <div id="staleNote" class="stale" hidden>⚠ В данных смены есть ошибка. Ниже — последний правильный маршрут. Откройте «Данные смены» и исправьте поле, отмеченное красным.</div>
+    <div id="incoming" class="incoming" hidden></div>
+    <div id="summary" class="assistant"></div>
+    <div id="diff" class="diff" hidden></div>
+    <div id="emptyPlan" class="empty" hidden></div>
+    <div id="vehicleCards" class="vcards"></div>
+    <div id="leftBox"></div>
+    <div id="status" class="status" role="status"></div>
+  </section>
+
+  <section class="card">
+  <details id="dataBox">
+    <summary>✏️ Данные смены: машины, контейнеры, заполненность <span id="pointsCount" class="count"></span></summary>
+    <h3 class="sub">Машины</h3>
+    <div id="vehiclesForm" class="vgrid"></div>
+
+    <h3 class="sub">Контейнеры</h3>
+    <p class="note">Числа можно исправить прямо в таблице. Изменение применяется, когда вы нажмёте Enter или перейдёте к другому полю.</p>
+    <div class="tablebox">
+      <table class="points">
+        <colgroup>
+          <col style="width:76px"><col><col style="width:17%"><col style="width:96px"><col style="width:96px"><col style="width:110px"><col style="width:150px"><col style="width:84px">
+        </colgroup>
+        <thead><tr>
+          <th>Код</th><th>Где стоит</th><th>Что лежит</th>
+          <th class="r">Заполнен<br><small>на сколько %</small></th>
+          <th class="r">Вес<br><small>кг</small></th>
+          <th class="r">Поездка<br><small>мин, туда и обратно</small></th>
+          <th>Отметка</th><th></th>
+        </tr></thead>
+        <tbody id="pointsBody"></tbody>
+      </table>
+    </div>
+    <div id="errors" class="errors" hidden role="alert"></div>
+    <div class="btnrow">
+      <button id="addPoint" class="btn ghost">＋ Добавить контейнер</button>
+      <button id="importBtn" class="btn ghost">📂 Загрузить список из файла</button>
+      <input type="file" id="importFile" accept=".csv,.json,.txt,text/csv,application/json" hidden>
+      <a id="qrLink" class="btn ghost" href="/qr" target="_blank" rel="noopener">🖨 QR-коды для контейнеров</a>
+    </div>
+    <label class="chk"><input type="checkbox" id="autoAccept"> принимать показания с QR и датчиков сразу, без подтверждения</label>
+    <div class="btnrow main-action">
+      <button id="recalc" class="btn big">Пересчитать маршрут</button>
+      <label class="chk"><input type="checkbox" id="autoRecalc" checked> пересчитывать сразу после каждого изменения</label>
+    </div>
+    <div id="pendingNote" class="pending" hidden role="status"></div>
+  </details>
+  </section>
+
+  <section class="card">
+    <details id="about">
+      <summary>Что это за система и зачем она нужна</summary>
+      <div class="about">
+        <p><b>Задача.</b> На кампусе стоят контейнеры для бумаги, пластика и стекла. Машина за одну смену может увезти ограниченный вес и успеть ограниченное число поездок. Если объезжать контейнеры просто по списку, переполненный контейнер может остаться на завтра — мусор окажется вокруг него.</p>
+        <p><b>Что делает система.</b> Перебирает все возможные варианты и выбирает лучший: сначала забрать все переполненные контейнеры, которые можно, затем увезти как можно больше, затем потратить меньше времени. Для двух машин план составляется сразу на обе — так, чтобы они не мешали друг другу и вместе забрали больше.</p>
+        <p><b>Во время смены.</b> Диспетчер отмечает забранные контейнеры. Если что-то изменилось — например, у второй машины осталось меньше времени — план тут же пересчитывается, а уже сделанное сохраняется.</p>
+        <p><b>Почему можно доверять.</b> Для каждого контейнера, который не вошёл в план, написано, чего не хватило — килограммов или минут. Расчёт проверен на всех примерах из задания и сверен с полным перебором всех вариантов.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details id="details">
+      <summary>Подробности для проверяющих: расчёт, исходные условия, сравнение, история</summary>
+      <div class="det">
+        <h3>Почему такой план</h3>
+        <ul id="explanation"></ul>
+        <div id="formulas" class="formulas"></div>
+
+        <h3>Исходные условия этого плана</h3>
+        <div class="btnrow">
+          <button id="exportPlanCsv" class="btn ghost small">Скачать план с условиями (CSV)</button>
+          <button id="exportPlanJson" class="btn ghost small">Скачать план с условиями (JSON)</button>
+          <button id="exportShift" class="btn ghost small">Сохранить список и лимиты (JSON)</button>
+        </div>
+        <div id="conditions"></div>
+
+        <h3>Показания с мест (QR и датчики) <button id="clearReadings" class="btn ghost small">Очистить журнал показаний</button></h3>
+        <div class="muted" id="sensorHelp"></div>
+        <div id="readingsLog"></div>
+
+        <h3>Готовые смены из задания</h3>
+        <div class="btnrow">
+          <select id="preset" aria-label="Готовая смена"></select>
+          <button id="loadPreset" class="btn ghost small">Открыть смену</button>
+        </div>
+
+        <h3>Сравнение способов планирования</h3>
+        <div class="btnrow"><button id="compareBtn" class="btn ghost small">Сравнить A / B / C с полным перебором</button></div>
+        <div id="compare" class="muted"></div>
+
+        <h3>История действий <button id="clearLog" class="btn ghost small">Очистить</button></h3>
+        <ol id="log" class="log" reversed></ol>
+      </div>
+    </details>
+  </section>
+</main>
+<div id="toast" class="toast" hidden role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

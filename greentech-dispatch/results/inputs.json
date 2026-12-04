@@ -1,0 +1,910 @@
+{
+ "S1/base": {
+  "shift": "S1",
+  "scenario": "исходный",
+  "state": {
+   "points": [
+    {
+     "id": "A",
+     "name": "Корпус 1",
+     "material": "Бумага",
+     "fill": 90.0,
+     "mass": 30.0,
+     "time": 15.0
+    },
+    {
+     "id": "B",
+     "name": "Столовая",
+     "material": "Пластик",
+     "fill": 95.0,
+     "mass": 20.0,
+     "time": 20.0
+    },
+    {
+     "id": "C",
+     "name": "Общежитие",
+     "material": "Стекло",
+     "fill": 88.0,
+     "mass": 25.0,
+     "time": 15.0
+    },
+    {
+     "id": "D",
+     "name": "Корпус 2",
+     "material": "Бумага",
+     "fill": 60.0,
+     "mass": 10.0,
+     "time": 10.0
+    },
+    {
+     "id": "E",
+     "name": "Склад хозчасти",
+     "material": "Картон",
+     "fill": 97.0,
+     "mass": 60.0,
+     "time": 15.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 30.0,
+     "time_limit": 20.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 45.0,
+     "time_limit": 35.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S1/m2_minus5": {
+  "shift": "S1",
+  "scenario": "лимит времени М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "A",
+     "name": "Корпус 1",
+     "material": "Бумага",
+     "fill": 90.0,
+     "mass": 30.0,
+     "time": 15.0
+    },
+    {
+     "id": "B",
+     "name": "Столовая",
+     "material": "Пластик",
+     "fill": 95.0,
+     "mass": 20.0,
+     "time": 20.0
+    },
+    {
+     "id": "C",
+     "name": "Общежитие",
+     "material": "Стекло",
+     "fill": 88.0,
+     "mass": 25.0,
+     "time": 15.0
+    },
+    {
+     "id": "D",
+     "name": "Корпус 2",
+     "material": "Бумага",
+     "fill": 60.0,
+     "mass": 10.0,
+     "time": 10.0
+    },
+    {
+     "id": "E",
+     "name": "Склад хозчасти",
+     "material": "Картон",
+     "fill": 97.0,
+     "mass": 60.0,
+     "time": 15.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 30.0,
+     "time_limit": 20.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 45.0,
+     "time_limit": 30.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S1/done_first_minus5": {
+  "shift": "S1",
+  "scenario": "первый заезд плана C выполнен + лимит М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "A",
+     "name": "Корпус 1",
+     "material": "Бумага",
+     "fill": 90.0,
+     "mass": 30.0,
+     "time": 15.0
+    },
+    {
+     "id": "B",
+     "name": "Столовая",
+     "material": "Пластик",
+     "fill": 95.0,
+     "mass": 20.0,
+     "time": 20.0
+    },
+    {
+     "id": "C",
+     "name": "Общежитие",
+     "material": "Стекло",
+     "fill": 88.0,
+     "mass": 25.0,
+     "time": 15.0
+    },
+    {
+     "id": "D",
+     "name": "Корпус 2",
+     "material": "Бумага",
+     "fill": 60.0,
+     "mass": 10.0,
+     "time": 10.0
+    },
+    {
+     "id": "E",
+     "name": "Склад хозчасти",
+     "material": "Картон",
+     "fill": 97.0,
+     "mass": 60.0,
+     "time": 15.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 30.0,
+     "time_limit": 20.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 45.0,
+     "time_limit": 30.0
+    }
+   ],
+   "done": [
+    {
+     "point": "A",
+     "vehicle": "М1",
+     "mass": 30.0,
+     "time": 15.0,
+     "fill": 90.0
+    }
+   ]
+  },
+  "fixed_visit": [
+   "A",
+   "М1"
+  ]
+ },
+ "S2/base": {
+  "shift": "S2",
+  "scenario": "исходный",
+  "state": {
+   "points": [
+    {
+     "id": "P1",
+     "name": "Библиотека",
+     "material": "Бумага",
+     "fill": 90.0,
+     "mass": 10.0,
+     "time": 20.0
+    },
+    {
+     "id": "P2",
+     "name": "Спортзал",
+     "material": "Пластик",
+     "fill": 86.0,
+     "mass": 8.0,
+     "time": 15.0
+    },
+    {
+     "id": "P3",
+     "name": "Лаборатория",
+     "material": "Стекло",
+     "fill": 92.0,
+     "mass": 12.0,
+     "time": 25.0
+    },
+    {
+     "id": "P4",
+     "name": "Кафе",
+     "material": "Пластик",
+     "fill": 70.0,
+     "mass": 15.0,
+     "time": 10.0
+    },
+    {
+     "id": "P5",
+     "name": "Корпус 3",
+     "material": "Бумага",
+     "fill": 88.0,
+     "mass": 9.0,
+     "time": 15.0
+    },
+    {
+     "id": "P6",
+     "name": "КПП",
+     "material": "Металл",
+     "fill": 40.0,
+     "mass": 20.0,
+     "time": 5.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 100.0,
+     "time_limit": 30.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 100.0,
+     "time_limit": 40.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S2/m2_minus5": {
+  "shift": "S2",
+  "scenario": "лимит времени М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "P1",
+     "name": "Библиотека",
+     "material": "Бумага",
+     "fill": 90.0,
+     "mass": 10.0,
+     "time": 20.0
+    },
+    {
+     "id": "P2",
+     "name": "Спортзал",
+     "material": "Пластик",
+     "fill": 86.0,
+     "mass": 8.0,
+     "time": 15.0
+    },
+    {
+     "id": "P3",
+     "name": "Лаборатория",
+     "material": "Стекло",
+     "fill": 92.0,
+     "mass": 12.0,
+     "time": 25.0
+    },
+    {
+     "id": "P4",
+     "name": "Кафе",
+     "material": "Пластик",
+     "fill": 70.0,
+     "mass": 15.0,
+     "time": 10.0
+    },
+    {
+     "id": "P5",
+     "name": "Корпус 3",
+     "material": "Бумага",
+     "fill": 88.0,
+     "mass": 9.0,
+     "time": 15.0
+    },
+    {
+     "id": "P6",
+     "name": "КПП",
+     "material": "Металл",
+     "fill": 40.0,
+     "mass": 20.0,
+     "time": 5.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 100.0,
+     "time_limit": 30.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 100.0,
+     "time_limit": 35.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S2/done_first_minus5": {
+  "shift": "S2",
+  "scenario": "первый заезд плана C выполнен + лимит М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "P1",
+     "name": "Библиотека",
+     "material": "Бумага",
+     "fill": 90.0,
+     "mass": 10.0,
+     "time": 20.0
+    },
+    {
+     "id": "P2",
+     "name": "Спортзал",
+     "material": "Пластик",
+     "fill": 86.0,
+     "mass": 8.0,
+     "time": 15.0
+    },
+    {
+     "id": "P3",
+     "name": "Лаборатория",
+     "material": "Стекло",
+     "fill": 92.0,
+     "mass": 12.0,
+     "time": 25.0
+    },
+    {
+     "id": "P4",
+     "name": "Кафе",
+     "material": "Пластик",
+     "fill": 70.0,
+     "mass": 15.0,
+     "time": 10.0
+    },
+    {
+     "id": "P5",
+     "name": "Корпус 3",
+     "material": "Бумага",
+     "fill": 88.0,
+     "mass": 9.0,
+     "time": 15.0
+    },
+    {
+     "id": "P6",
+     "name": "КПП",
+     "material": "Металл",
+     "fill": 40.0,
+     "mass": 20.0,
+     "time": 5.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 100.0,
+     "time_limit": 30.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 100.0,
+     "time_limit": 35.0
+    }
+   ],
+   "done": [
+    {
+     "point": "P2",
+     "vehicle": "М1",
+     "mass": 8.0,
+     "time": 15.0,
+     "fill": 86.0
+    }
+   ]
+  },
+  "fixed_visit": [
+   "P2",
+   "М1"
+  ]
+ },
+ "S3/base": {
+  "shift": "S3",
+  "scenario": "исходный",
+  "state": {
+   "points": [
+    {
+     "id": "L",
+     "name": "Типография",
+     "material": "Бумага",
+     "fill": 93.0,
+     "mass": 45.0,
+     "time": 25.0
+    },
+    {
+     "id": "N1",
+     "name": "Парковка",
+     "material": "Металл",
+     "fill": 50.0,
+     "mass": 15.0,
+     "time": 5.0
+    },
+    {
+     "id": "S1",
+     "name": "Кофейня 1",
+     "material": "Пластик",
+     "fill": 90.0,
+     "mass": 20.0,
+     "time": 10.0
+    },
+    {
+     "id": "S2",
+     "name": "Кофейня 2",
+     "material": "Пластик",
+     "fill": 87.0,
+     "mass": 20.0,
+     "time": 10.0
+    },
+    {
+     "id": "S3",
+     "name": "Киоск",
+     "material": "Стекло",
+     "fill": 89.0,
+     "mass": 10.0,
+     "time": 10.0
+    },
+    {
+     "id": "X",
+     "name": "Стройплощадка",
+     "material": "Металл",
+     "fill": 99.0,
+     "mass": 70.0,
+     "time": 40.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 40.0,
+     "time_limit": 20.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 55.0,
+     "time_limit": 35.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S3/m2_minus5": {
+  "shift": "S3",
+  "scenario": "лимит времени М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "L",
+     "name": "Типография",
+     "material": "Бумага",
+     "fill": 93.0,
+     "mass": 45.0,
+     "time": 25.0
+    },
+    {
+     "id": "N1",
+     "name": "Парковка",
+     "material": "Металл",
+     "fill": 50.0,
+     "mass": 15.0,
+     "time": 5.0
+    },
+    {
+     "id": "S1",
+     "name": "Кофейня 1",
+     "material": "Пластик",
+     "fill": 90.0,
+     "mass": 20.0,
+     "time": 10.0
+    },
+    {
+     "id": "S2",
+     "name": "Кофейня 2",
+     "material": "Пластик",
+     "fill": 87.0,
+     "mass": 20.0,
+     "time": 10.0
+    },
+    {
+     "id": "S3",
+     "name": "Киоск",
+     "material": "Стекло",
+     "fill": 89.0,
+     "mass": 10.0,
+     "time": 10.0
+    },
+    {
+     "id": "X",
+     "name": "Стройплощадка",
+     "material": "Металл",
+     "fill": 99.0,
+     "mass": 70.0,
+     "time": 40.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 40.0,
+     "time_limit": 20.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 55.0,
+     "time_limit": 30.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S3/done_first_minus5": {
+  "shift": "S3",
+  "scenario": "первый заезд плана C выполнен + лимит М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "L",
+     "name": "Типография",
+     "material": "Бумага",
+     "fill": 93.0,
+     "mass": 45.0,
+     "time": 25.0
+    },
+    {
+     "id": "N1",
+     "name": "Парковка",
+     "material": "Металл",
+     "fill": 50.0,
+     "mass": 15.0,
+     "time": 5.0
+    },
+    {
+     "id": "S1",
+     "name": "Кофейня 1",
+     "material": "Пластик",
+     "fill": 90.0,
+     "mass": 20.0,
+     "time": 10.0
+    },
+    {
+     "id": "S2",
+     "name": "Кофейня 2",
+     "material": "Пластик",
+     "fill": 87.0,
+     "mass": 20.0,
+     "time": 10.0
+    },
+    {
+     "id": "S3",
+     "name": "Киоск",
+     "material": "Стекло",
+     "fill": 89.0,
+     "mass": 10.0,
+     "time": 10.0
+    },
+    {
+     "id": "X",
+     "name": "Стройплощадка",
+     "material": "Металл",
+     "fill": 99.0,
+     "mass": 70.0,
+     "time": 40.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 40.0,
+     "time_limit": 20.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 55.0,
+     "time_limit": 30.0
+    }
+   ],
+   "done": [
+    {
+     "point": "S1",
+     "vehicle": "М1",
+     "mass": 20.0,
+     "time": 10.0,
+     "fill": 90.0
+    }
+   ]
+  },
+  "fixed_visit": [
+   "S1",
+   "М1"
+  ]
+ },
+ "S4/base": {
+  "shift": "S4",
+  "scenario": "исходный",
+  "state": {
+   "points": [
+    {
+     "id": "Q1",
+     "name": "Корпус 4",
+     "material": "Бумага",
+     "fill": 87.0,
+     "mass": 18.0,
+     "time": 12.0
+    },
+    {
+     "id": "Q2",
+     "name": "Столовая 2",
+     "material": "Пластик",
+     "fill": 91.0,
+     "mass": 25.0,
+     "time": 18.0
+    },
+    {
+     "id": "Q3",
+     "name": "Общежитие 2",
+     "material": "Стекло",
+     "fill": 85.0,
+     "mass": 12.0,
+     "time": 9.0
+    },
+    {
+     "id": "Q4",
+     "name": "Мастерская",
+     "material": "Металл",
+     "fill": 60.0,
+     "mass": 30.0,
+     "time": 10.0
+    },
+    {
+     "id": "Q5",
+     "name": "Актовый зал",
+     "material": "Картон",
+     "fill": 99.0,
+     "mass": 40.0,
+     "time": 20.0
+    },
+    {
+     "id": "Q6",
+     "name": "Медпункт",
+     "material": "Пластик",
+     "fill": 84.0,
+     "mass": 14.0,
+     "time": 8.0
+    },
+    {
+     "id": "Q7",
+     "name": "Ректорат",
+     "material": "Бумага",
+     "fill": 89.0,
+     "mass": 22.0,
+     "time": 16.0
+    },
+    {
+     "id": "Q8",
+     "name": "Теплица",
+     "material": "Пластик",
+     "fill": 75.0,
+     "mass": 9.0,
+     "time": 6.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 35.0,
+     "time_limit": 40.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 60.0,
+     "time_limit": 45.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S4/m2_minus5": {
+  "shift": "S4",
+  "scenario": "лимит времени М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "Q1",
+     "name": "Корпус 4",
+     "material": "Бумага",
+     "fill": 87.0,
+     "mass": 18.0,
+     "time": 12.0
+    },
+    {
+     "id": "Q2",
+     "name": "Столовая 2",
+     "material": "Пластик",
+     "fill": 91.0,
+     "mass": 25.0,
+     "time": 18.0
+    },
+    {
+     "id": "Q3",
+     "name": "Общежитие 2",
+     "material": "Стекло",
+     "fill": 85.0,
+     "mass": 12.0,
+     "time": 9.0
+    },
+    {
+     "id": "Q4",
+     "name": "Мастерская",
+     "material": "Металл",
+     "fill": 60.0,
+     "mass": 30.0,
+     "time": 10.0
+    },
+    {
+     "id": "Q5",
+     "name": "Актовый зал",
+     "material": "Картон",
+     "fill": 99.0,
+     "mass": 40.0,
+     "time": 20.0
+    },
+    {
+     "id": "Q6",
+     "name": "Медпункт",
+     "material": "Пластик",
+     "fill": 84.0,
+     "mass": 14.0,
+     "time": 8.0
+    },
+    {
+     "id": "Q7",
+     "name": "Ректорат",
+     "material": "Бумага",
+     "fill": 89.0,
+     "mass": 22.0,
+     "time": 16.0
+    },
+    {
+     "id": "Q8",
+     "name": "Теплица",
+     "material": "Пластик",
+     "fill": 75.0,
+     "mass": 9.0,
+     "time": 6.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 35.0,
+     "time_limit": 40.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 60.0,
+     "time_limit": 40.0
+    }
+   ],
+   "done": []
+  },
+  "fixed_visit": null
+ },
+ "S4/done_first_minus5": {
+  "shift": "S4",
+  "scenario": "первый заезд плана C выполнен + лимит М2 −5 мин",
+  "state": {
+   "points": [
+    {
+     "id": "Q1",
+     "name": "Корпус 4",
+     "material": "Бумага",
+     "fill": 87.0,
+     "mass": 18.0,
+     "time": 12.0
+    },
+    {
+     "id": "Q2",
+     "name": "Столовая 2",
+     "material": "Пластик",
+     "fill": 91.0,
+     "mass": 25.0,
+     "time": 18.0
+    },
+    {
+     "id": "Q3",
+     "name": "Общежитие 2",
+     "material": "Стекло",
+     "fill": 85.0,
+     "mass": 12.0,
+     "time": 9.0
+    },
+    {
+     "id": "Q4",
+     "name": "Мастерская",
+     "material": "Металл",
+     "fill": 60.0,
+     "mass": 30.0,
+     "time": 10.0
+    },
+    {
+     "id": "Q5",
+     "name": "Актовый зал",
+     "material": "Картон",
+     "fill": 99.0,
+     "mass": 40.0,
+     "time": 20.0
+    },
+    {
+     "id": "Q6",
+     "name": "Медпункт",
+     "material": "Пластик",
+     "fill": 84.0,
+     "mass": 14.0,
+     "time": 8.0
+    },
+    {
+     "id": "Q7",
+     "name": "Ректорат",
+     "material": "Бумага",
+     "fill": 89.0,
+     "mass": 22.0,
+     "time": 16.0
+    },
+    {
+     "id": "Q8",
+     "name": "Теплица",
+     "material": "Пластик",
+     "fill": 75.0,
+     "mass": 9.0,
+     "time": 6.0
+    }
+   ],
+   "vehicles": [
+    {
+     "id": "М1",
+     "mass_limit": 35.0,
+     "time_limit": 40.0
+    },
+    {
+     "id": "М2",
+     "mass_limit": 60.0,
+     "time_limit": 40.0
+    }
+   ],
+   "done": [
+    {
+     "point": "Q3",
+     "vehicle": "М1",
+     "mass": 12.0,
+     "time": 9.0,
+     "fill": 85.0
+    }
+   ]
+  },
+  "fixed_visit": [
+   "Q3",
+   "М1"
+  ]
+ }
+}

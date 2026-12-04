@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-коды для контейнеров</title>
+<style>
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; color: #14201a; background: #f2f4f1; }
+  .bar { background: #fff; border-bottom: 1px solid #c9d3cc; padding: 16px 20px; display: grid; gap: 10px; }
+  h1 { margin: 0; font-size: 1.4rem; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input { font: inherit; min-height: 46px; padding: 6px 10px; border: 2px solid #c9d3cc; border-radius: 8px; min-width: 320px; }
+  button { font: inherit; font-weight: 600; min-height: 46px; padding: 6px 18px; border-radius: 10px; border: 2px solid #17683f; background: #17683f; color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: #17683f; }
+  .warn { background: #fff1c9; border: 2px solid #e8c766; color: #5e4500; border-radius: 10px; padding: 10px 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 20px; }
+  .card { background: #fff; border: 2px dashed #8a9a90; border-radius: 12px; padding: 16px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+  .code { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+  .name { font-size: 1.15rem; font-weight: 600; margin: 4px 0; }
+  .mat { color: #3d4a42; }
+  .card img { width: 220px; height: 220px; margin: 10px auto; display: block; image-rendering: pixelated; }
+  .how { font-size: .95rem; }
+  .url { font-size: .7rem; color: #3d4a42; word-break: break-all; margin-top: 6px; }
+  .muted { color: #3d4a42; }
+  @media print {
+    body { background: #fff; }
+    .bar { display: none; }
+    .grid { grid-template-columns: repeat(2, 1fr); padding: 0; gap: 10mm; }
+    .card { border-color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>QR-коды для контейнеров</h1>
+  <div class="muted">Распечатайте лист и приклейте каждый код на свой контейнер. Работник наводит камеру телефона на код и нажимает кнопку «Пустой / Наполовину / … / Переполнен».</div>
+  <div id="warn" class="warn" hidden></div>
+  <div class="row">
+    <label for="base">Адрес, который откроют телефоны:</label>
+    <input id="base">
+    <button id="apply" class="ghost">Обновить коды</button>
+    <button onclick="window.print()">🖨 Печать</button>
+  </div>
+</div>
+<div id="grid" class="grid"></div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let points = [];
+try { points = (JSON.parse(localStorage.getItem("greentech-dispatch-v3")) || {}).state.points || []; } catch (e) { points = []; }
+
+function render() {
+  const base = $("#base").value.trim().replace(/\/+$/, "");
+  if (!points.length) { $("#grid").innerHTML = '<p class="muted">Список контейнеров пуст. Откройте диспетчерскую и заполните раздел «Данные смены».</p>'; return; }
+  $("#grid").innerHTML = points.filter((p) => p.id).map((p) => {
+    const shortName = String(p.name || "").slice(0, 20);  // QR вмещает ограниченную длину ссылки
+    const url = `${base}/report?id=${encodeURIComponent(p.id)}${shortName ? "&name=" + encodeURIComponent(shortName) : ""}`;
+    return `<div class="card">
+      <div class="code">${esc(p.id)}</div>
+      <div class="name">${esc(p.name || "")}</div>
+      <div class="mat">${esc(p.material || "")}</div>
+      <img alt="QR-код контейнера ${esc(p.id)}" src="/api/qr?text=${encodeURIComponent(url)}">
+      <div class="how">Наведите камеру телефона на код<br>и отметьте, насколько заполнен контейнер</div>
+      <div class="url">${esc(url)}</div>
+    </div>`;
+  }).join("");
+}
+
+(async () => {
+  const info = await (await fetch("/api/info")).json();
+  $("#base").value = info.phone_base;
+  if (!info.open_to_lan) {
+    $("#warn").hidden = false;
+    $("#warn").innerHTML = "⚠ Сейчас программа принимает подключения только с этого компьютера — телефоны не откроют ссылку из кода. " +
+      "Перезапустите её командой <b>python greentech/server.py --host 0.0.0.0</b> (компьютер и телефоны должны быть в одной сети Wi-Fi).";
+  }
+  render();
+})();
+$("#apply").onclick = render;
+</script>
+</body>
+</html>

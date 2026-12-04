@@ -1,0 +1,199 @@
+{
+ "S1/base": {
+  "urgent": 3,
+  "mass": 75,
+  "time": 50,
+  "assignment": {
+   "М1": [
+    "A"
+   ],
+   "М2": [
+    "B",
+    "C"
+   ]
+  },
+  "checked": 243,
+  "runtime_ms": 3.157
+ },
+ "S1/m2_minus5": {
+  "urgent": 2,
+  "mass": 65,
+  "time": 40,
+  "assignment": {
+   "М1": [
+    "A"
+   ],
+   "М2": [
+    "C",
+    "D"
+   ]
+  },
+  "checked": 243,
+  "runtime_ms": 2.03
+ },
+ "S1/done_first_minus5": {
+  "urgent": 2,
+  "mass": 65,
+  "time": 40,
+  "assignment": {
+   "М1": [],
+   "М2": [
+    "C",
+    "D"
+   ]
+  },
+  "checked": 81,
+  "runtime_ms": 1.031
+ },
+ "S2/base": {
+  "urgent": 3,
+  "mass": 64,
+  "time": 70,
+  "assignment": {
+   "М1": [
+    "P2",
+    "P4",
+    "P6"
+   ],
+   "М2": [
+    "P3",
+    "P5"
+   ]
+  },
+  "checked": 729,
+  "runtime_ms": 8.099
+ },
+ "S2/m2_minus5": {
+  "urgent": 3,
+  "mass": 62,
+  "time": 65,
+  "assignment": {
+   "М1": [
+    "P1",
+    "P4"
+   ],
+   "М2": [
+    "P2",
+    "P5",
+    "P6"
+   ]
+  },
+  "checked": 729,
+  "runtime_ms": 13.017
+ },
+ "S2/done_first_minus5": {
+  "urgent": 3,
+  "mass": 62,
+  "time": 65,
+  "assignment": {
+   "М1": [
+    "P4",
+    "P6"
+   ],
+   "М2": [
+    "P1",
+    "P5"
+   ]
+  },
+  "checked": 243,
+  "runtime_ms": 1.611
+ },
+ "S3/base": {
+  "urgent": 4,
+  "mass": 95,
+  "time": 55,
+  "assignment": {
+   "М1": [
+    "S1",
+    "S2"
+   ],
+   "М2": [
+    "L",
+    "S3"
+   ]
+  },
+  "checked": 729,
+  "runtime_ms": 4.749
+ },
+ "S3/m2_minus5": {
+  "urgent": 3,
+  "mass": 85,
+  "time": 45,
+  "assignment": {
+   "М1": [
+    "S1",
+    "S2"
+   ],
+   "М2": [
+    "L"
+   ]
+  },
+  "checked": 729,
+  "runtime_ms": 6.613
+ },
+ "S3/done_first_minus5": {
+  "urgent": 3,
+  "mass": 85,
+  "time": 45,
+  "assignment": {
+   "М1": [
+    "S2"
+   ],
+   "М2": [
+    "L"
+   ]
+  },
+  "checked": 243,
+  "runtime_ms": 1.671
+ },
+ "S4/base": {
+  "urgent": 4,
+  "mass": 92,
+  "time": 57,
+  "assignment": {
+   "М1": [
+    "Q3",
+    "Q7"
+   ],
+   "М2": [
+    "Q1",
+    "Q5"
+   ]
+  },
+  "checked": 6561,
+  "runtime_ms": 74.598
+ },
+ "S4/m2_minus5": {
+  "urgent": 4,
+  "mass": 92,
+  "time": 57,
+  "assignment": {
+   "М1": [
+    "Q3",
+    "Q7"
+   ],
+   "М2": [
+    "Q1",
+    "Q5"
+   ]
+  },
+  "checked": 6561,
+  "runtime_ms": 50.757
+ },
+ "S4/done_first_minus5": {
+  "urgent": 4,
+  "mass": 92,
+  "time": 57,
+  "assignment": {
+   "М1": [
+    "Q7"
+   ],
+   "М2": [
+    "Q1",
+    "Q5"
+   ]
+  },
+  "checked": 2187,
+  "runtime_ms": 16.678
+ }
+}

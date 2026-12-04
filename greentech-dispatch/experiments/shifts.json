@@ -1,0 +1,70 @@
+{
+  "description": "Четыре смены по 5–8 точек для сравнения режимов A/B/C (стр. 14). Для каждой — три прогона: base, m2_minus5, done_first_minus5.",
+  "shifts": [
+    {
+      "id": "S1",
+      "title": "масса — узкое место, точное заполнение М1, точка E недоступна обеим машинам",
+      "points": [
+        {"id": "A", "name": "Корпус 1", "material": "Бумага", "fill": 90, "mass": 30, "time": 15},
+        {"id": "B", "name": "Столовая", "material": "Пластик", "fill": 95, "mass": 20, "time": 20},
+        {"id": "C", "name": "Общежитие", "material": "Стекло", "fill": 88, "mass": 25, "time": 15},
+        {"id": "D", "name": "Корпус 2", "material": "Бумага", "fill": 60, "mass": 10, "time": 10},
+        {"id": "E", "name": "Склад хозчасти", "material": "Картон", "fill": 97, "mass": 60, "time": 15}
+      ],
+      "vehicles": [
+        {"id": "М1", "mass_limit": 30, "time_limit": 20},
+        {"id": "М2", "mass_limit": 45, "time_limit": 35}
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "время — узкое место (лёгкие партии, длинные заезды)",
+      "points": [
+        {"id": "P1", "name": "Библиотека", "material": "Бумага", "fill": 90, "mass": 10, "time": 20},
+        {"id": "P2", "name": "Спортзал", "material": "Пластик", "fill": 86, "mass": 8, "time": 15},
+        {"id": "P3", "name": "Лаборатория", "material": "Стекло", "fill": 92, "mass": 12, "time": 25},
+        {"id": "P4", "name": "Кафе", "material": "Пластик", "fill": 70, "mass": 15, "time": 10},
+        {"id": "P5", "name": "Корпус 3", "material": "Бумага", "fill": 88, "mass": 9, "time": 15},
+        {"id": "P6", "name": "КПП", "material": "Металл", "fill": 40, "mass": 20, "time": 5}
+      ],
+      "vehicles": [
+        {"id": "М1", "mass_limit": 100, "time_limit": 30},
+        {"id": "М2", "mass_limit": 100, "time_limit": 40}
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "раздельный выбор теряет срочную точку L (только М2 может её увезти)",
+      "points": [
+        {"id": "L", "name": "Типография", "material": "Бумага", "fill": 93, "mass": 45, "time": 25},
+        {"id": "N1", "name": "Парковка", "material": "Металл", "fill": 50, "mass": 15, "time": 5},
+        {"id": "S1", "name": "Кофейня 1", "material": "Пластик", "fill": 90, "mass": 20, "time": 10},
+        {"id": "S2", "name": "Кофейня 2", "material": "Пластик", "fill": 87, "mass": 20, "time": 10},
+        {"id": "S3", "name": "Киоск", "material": "Стекло", "fill": 89, "mass": 10, "time": 10},
+        {"id": "X", "name": "Стройплощадка", "material": "Металл", "fill": 99, "mass": 70, "time": 40}
+      ],
+      "vehicles": [
+        {"id": "М1", "mass_limit": 40, "time_limit": 20},
+        {"id": "М2", "mass_limit": 55, "time_limit": 35}
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "смешанная смена из 8 точек, граница 85 % (Q3 срочная, Q6 — нет)",
+      "points": [
+        {"id": "Q1", "name": "Корпус 4", "material": "Бумага", "fill": 87, "mass": 18, "time": 12},
+        {"id": "Q2", "name": "Столовая 2", "material": "Пластик", "fill": 91, "mass": 25, "time": 18},
+        {"id": "Q3", "name": "Общежитие 2", "material": "Стекло", "fill": 85, "mass": 12, "time": 9},
+        {"id": "Q4", "name": "Мастерская", "material": "Металл", "fill": 60, "mass": 30, "time": 10},
+        {"id": "Q5", "name": "Актовый зал", "material": "Картон", "fill": 99, "mass": 40, "time": 20},
+        {"id": "Q6", "name": "Медпункт", "material": "Пластик", "fill": 84, "mass": 14, "time": 8},
+        {"id": "Q7", "name": "Ректорат", "material": "Бумага", "fill": 89, "mass": 22, "time": 16},
+        {"id": "Q8", "name": "Теплица", "material": "Пластик", "fill": 75, "mass": 9, "time": 6}
+      ],
+      "vehicles": [
+        {"id": "М1", "mass_limit": 35, "time_limit": 40},
+        {"id": "М2", "mass_limit": 60, "time_limit": 45}
+      ]
+    }
+  ]
+}
