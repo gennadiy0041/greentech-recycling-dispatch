@@ -30,6 +30,7 @@ export function renderShell(state, page) {
           ${icon('calendar')}
           <select id="preset" aria-label="Открыть смену">${state.customTitle ? `<option selected>${esc(state.customTitle)}</option>` : state.presetKey ? '' : '<option selected>Своя смена</option>'}${state.customTitle ? options.replace(' selected', '') : options}</select>
         </label>
+        <button type="button" class="zal-btn" data-zal="toggle" title="Режим «Зал»: зрители по QR-коду отмечают заполнение площадок с телефонов, план пересчитывается на экране"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span>Зал</span></button>
         <a href="#/driver/${esc(driverId)}" data-go="driver" data-arg="/${esc(driverId)}" class="driver-link${state.route === 'driver' ? ' is-on' : ''}">${icon('phone')}<span>Водитель</span></a>
         <span class="avatar" title="Диспетчер смены">ДС</span>
       </div>

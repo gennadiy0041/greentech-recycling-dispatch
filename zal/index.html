@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f0e" />
+    <title>ОБХОД · сигнал с площадки</title>
+    <link rel="icon" href="../obhod/assets/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --bg: #0b0f0e;
+        --card: #131a18;
+        --line: #24302c;
+        --text: #e9f0ec;
+        --muted: #8fa39b;
+        --em: #34d399;
+        --amber: #f5b041;
+        --coral: #ff7a50;
+        --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      body { min-height: 100dvh; padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; max-width: 520px; margin: 0 auto; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .brand { font-weight: 800; letter-spacing: 0.08em; font-size: 15px; }
+      .brand span { color: var(--em); }
+      .link { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+      .link i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+      .link.on i { background: var(--em); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+      .role { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+      .site { display: flex; align-items: center; gap: 14px; }
+      .letter { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font: 800 34px/1 var(--mono); background: #1b2420; border: 1px solid var(--line); }
+      .site h1 { margin: 0; font-size: 24px; line-height: 1.15; }
+      .site p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+      .bar { margin-top: 14px; height: 10px; border-radius: 6px; background: #1d2723; overflow: hidden; position: relative; }
+      .bar b { position: absolute; inset: 0 auto 0 0; background: var(--em); border-radius: 6px; transition: width 0.4s, background 0.4s; }
+      .bar::after { content: ''; position: absolute; top: -3px; bottom: -3px; left: 85%; width: 2px; background: var(--amber); }
+      .bar-cap { display: flex; justify-content: space-between; font: 13px var(--mono); color: var(--muted); margin-top: 6px; }
+      h2 { font-size: 15px; margin: 0 0 10px; font-weight: 700; }
+      .levels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .levels button { appearance: none; border: 1px solid var(--line); background: #18211e; color: var(--text); border-radius: 14px; padding: 16px 10px; font: 800 26px/1 var(--mono); cursor: pointer; touch-action: manipulation; }
+      .levels button small { display: block; font: 600 12px/1.2 system-ui, sans-serif; color: var(--muted); margin-top: 6px; }
+      .levels button.hot { border-color: rgba(255, 122, 80, 0.55); background: #2a1913; }
+      .levels button.hot small { color: var(--coral); }
+      .levels button:active { transform: scale(0.97); }
+      .levels button[disabled] { opacity: 0.45; }
+      .photo { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+      .photo label { flex: none; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--muted); cursor: pointer; }
+      .photo img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; display: none; }
+      .photo span { font-size: 12px; color: var(--muted); }
+      .result { border-radius: 18px; padding: 18px; border: 1px solid var(--line); background: var(--card); display: none; }
+      .result.show { display: block; animation: pop 0.35s ease-out; }
+      .result .big { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 0 0 6px; }
+      .result p { margin: 0; color: var(--muted); font-size: 14px; }
+      .result.plan { border-color: rgba(52, 211, 153, 0.6); background: #0f231b; }
+      .result.plan .big { color: var(--em); }
+      .result.risk { border-color: rgba(245, 176, 65, 0.6); background: #251d0e; }
+      .result.risk .big { color: var(--amber); }
+      .result.wait .big { color: var(--text); }
+      .result.sent .big { color: var(--text); }
+      .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .totals div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+      .totals b { display: block; font: 800 22px/1.1 var(--mono); }
+      .totals span { font-size: 12px; color: var(--muted); }
+      footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; margin-top: auto; }
+      footer button { appearance: none; background: none; border: 0; color: var(--em); font: inherit; padding: 6px 0; cursor: pointer; }
+      .err { color: var(--coral); font-size: 14px; }
+      @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">ОБХОД <span>·</span> площадка</div>
+      <div class="link" id="link"><i></i><span>подключаемся…</span></div>
+    </header>
+
+    <section class="card">
+      <p class="role">Вы — водитель. Ваша площадка:</p>
+      <div class="site">
+        <div class="letter" id="letter">·</div>
+        <div>
+          <h1 id="site-name">Загружаем смену…</h1>
+          <p id="site-meta"></p>
+        </div>
+      </div>
+      <div class="bar"><b id="bar" style="width: 0%"></b></div>
+      <div class="bar-cap"><span id="fill-now">—</span><span>срочно от 85 %</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Насколько заполнен бак?</h2>
+      <div class="levels" id="levels">
+        <button data-fill="50">50 %<small>можно подождать</small></button>
+        <button data-fill="75">75 %<small>скоро</small></button>
+        <button data-fill="90" class="hot">90 %<small>срочно</small></button>
+        <button data-fill="100" class="hot">100 %<small>переполнен</small></button>
+      </div>
+      <div class="photo">
+        <label>Снять бак<input id="photo" type="file" accept="image/*" capture="environment" hidden /></label>
+        <img id="photo-img" alt="Снимок бака" />
+        <span>Фото остаётся на телефоне — диспетчеру уходит заполнение.</span>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-live="polite"></section>
+
+    <section class="totals" id="totals" hidden>
+      <div><b id="t-urgent">0</b><span>срочных в плане</span></div>
+      <div><b id="t-mass">0</b><span>кг вывезут</span></div>
+      <div><b id="t-sig">0</b><span>сигналов зала</span></div>
+    </section>
+
+    <footer>
+      <span>Диспетчерская GreenTech · IT Fest 2026</span>
+      <button id="switch">Другая площадка</button>
+    </footer>
+
+    <script>
+      (() => {
+        const NTFY = 'https://ntfy.sh/';
+        const params = new URLSearchParams(location.search);
+        const topic = (params.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
+        const $ = (id) => document.getElementById(id);
+        const store = {
+          get: (k) => { try { return localStorage.getItem('zal/' + k); } catch { return null; } },
+          set: (k, v) => { try { localStorage.setItem('zal/' + k, v); } catch { /* приватный режим */ } },
+        };
+        const client = store.get('client') || Math.random().toString(36).slice(2, 10);
+        store.set('client', client);
+
+        let state = null;
+        let pointId = (params.get('p') || store.get(topic + ':p') || '').toUpperCase() || null;
+        let sentAt = 0;
+        let sentFill = null;
+
+        if (!topic) {
+          $('site-name').textContent = 'Нет кода смены';
+          $('site-meta').innerHTML = '<span class="err">Отсканируйте QR-код на экране диспетчерской ещё раз.</span>';
+          document.querySelectorAll('#levels button').forEach((b) => (b.disabled = true));
+          return;
+        }
+
+        const pts = () => state?.pts ?? 'ABCDEFGH'.split('').map((id) => ({ id, nm: 'Площадка ' + id, f: null, s: null }));
+        const me = () => pts().find((p) => p.id === pointId);
+
+        function pick(except) {
+          const list = pts().filter((p) => p.s !== 'done' && p.id !== except);
+          const choice = list[Math.floor(Math.random() * list.length)] ?? pts()[0];
+          pointId = choice.id;
+          store.set(topic + ':p', pointId);
+        }
+
+        function drawSite() {
+          if (!pointId || !me()) pick();
+          const p = me();
+          $('letter').textContent = p.id;
+          $('site-name').textContent = p.nm;
+          $('site-meta').textContent = [p.mat, p.place].filter(Boolean).join(' · ');
+          const f = p.f ?? 0;
+          $('bar').style.width = Math.min(100, f) + '%';
+          $('bar').style.background = f >= 85 ? 'var(--coral)' : 'var(--em)';
+          $('fill-now').textContent = p.f == null ? '—' : 'сейчас ' + p.f + ' %';
+        }
+
+        function drawResult() {
+          const box = $('result');
+          const p = me();
+          if (!p) return;
+          const waiting = sentAt && (!state || state.at < sentAt) && Date.now() - sentAt < 15000;
+          let cls = '';
+          let big = '';
+          let note = '';
+          if (waiting) {
+            cls = 'sent';
+            big = 'Сигнал у диспетчера…';
+            note = 'План двух машин пересчитывается на экране.';
+          } else if (!state) {
+            box.className = 'result';
+            return;
+          } else if (p.s === 'plan') {
+            cls = 'plan';
+            big = `Ваш бак забирает ${p.tr}`;
+            note = `${p.k}-й заезд в её рейсе. Каждое число плана видно на экране.`;
+          } else if (p.s === 'risk') {
+            cls = 'risk';
+            big = 'Срочный, но не влез';
+            note = p.why ? `${p.why}. Диспетчер видит, что изменить, чтобы его забрать.` : 'Обе машины уже заполнены срочными баками.';
+          } else if (p.s === 'done') {
+            cls = 'plan';
+            big = 'Вывоз уже подтверждён';
+            note = 'Машина забрала этот бак в этой смене.';
+          } else {
+            cls = 'wait';
+            big = 'Не срочно — подождёт';
+            note = 'Меньше 85 %: план сначала забирает срочные баки, затем — максимум килограммов.';
+          }
+          box.className = `result show ${cls}`;
+          box.innerHTML = `<div class="big"></div><p></p>`;
+          box.querySelector('.big').textContent = big;
+          box.querySelector('p').textContent = note;
+        }
+
+        function drawTotals() {
+          if (!state) return;
+          $('totals').hidden = false;
+          $('t-urgent').textContent = state.tot?.u ?? 0;
+          $('t-mass').textContent = state.tot?.m ?? 0;
+          $('t-sig').textContent = state.sig ?? 0;
+        }
+
+        function draw() {
+          drawSite();
+          drawResult();
+          drawTotals();
+        }
+
+        async function send(fill) {
+          if (Date.now() - sentAt < 2500) return;
+          const p = me();
+          if (!p) return;
+          sentAt = Date.now();
+          sentFill = fill;
+          document.querySelectorAll('#levels button').forEach((b) => (b.disabled = true));
+          setTimeout(() => document.querySelectorAll('#levels button').forEach((b) => (b.disabled = false)), 2500);
+          draw();
+          try {
+            const res = await fetch(NTFY + topic, { method: 'POST', body: JSON.stringify({ v: 1, p: p.id, f: fill, c: client }) });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+          } catch (err) {
+            sentAt = 0;
+            $('result').className = 'result show risk';
+            $('result').innerHTML = '<div class="big">Не отправилось</div><p>Проверьте интернет и нажмите ещё раз.</p>';
+          }
+        }
+
+        $('levels').addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-fill]');
+          if (b) send(Number(b.dataset.fill));
+        });
+        $('switch').addEventListener('click', () => {
+          pick(pointId);
+          sentAt = 0;
+          draw();
+        });
+        $('photo').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const img = $('photo-img');
+          img.src = URL.createObjectURL(file);
+          img.style.display = 'block';
+        });
+
+        // Состояние смены публикует экран диспетчера; since=latest — сразу последнее состояние.
+        function listen() {
+          const es = new EventSource(`${NTFY}${topic}-s/sse?since=latest`);
+          es.onopen = () => {
+            $('link').classList.add('on');
+            $('link').querySelector('span').textContent = 'на связи';
+          };
+          es.onerror = () => {
+            $('link').classList.remove('on');
+            $('link').querySelector('span').textContent = 'переподключаемся…';
+          };
+          es.onmessage = (e) => {
+            try {
+              const msg = JSON.parse(e.data);
+              if (msg.event !== 'message') return;
+              const next = JSON.parse(msg.message);
+              if (next.v !== 1 || !Array.isArray(next.pts)) return;
+              next.at = Date.now();
+              state = next;
+              draw();
+            } catch {
+              /* чужое сообщение в теме — пропускаем */
+            }
+          };
+        }
+
+        draw();
+        listen();
+      })();
+    </script>
+  </body>
+</html>

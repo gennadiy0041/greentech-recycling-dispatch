@@ -14,7 +14,13 @@ try {
 } catch {
   /* .env нет — ИИ возьмёт ключ из окружения или будет выключен */
 }
-const { handleAssistant } = await import('./server/assistant.js');
+// ИИ-диспетчер необязателен: без `npm install` (нет @anthropic-ai/sdk) расчёт и интерфейс работают, панель покажет «нужен сервер».
+let handleAssistant = async () => false;
+try {
+  ({ handleAssistant } = await import('./server/assistant.js'));
+} catch (err) {
+  console.warn(`ИИ-диспетчер выключен (${err.code ?? err.message}). Для него: npm install и ключ в .env`);
+}
 const port = Number(process.env.PORT ?? 5173);
 
 const TYPES = {

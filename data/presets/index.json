@@ -36,6 +36,12 @@
       "group": "Свои примеры",
       "title": "Две точки недоступны обеим машинам",
       "file": "data/presets/two-unreachable.json"
+    },
+    {
+      "key": "zal-campus",
+      "group": "Зал",
+      "title": "Живая смена · сигналы из зала (8 площадок)",
+      "file": "data/presets/zal-campus.json"
     }
   ]
 }
