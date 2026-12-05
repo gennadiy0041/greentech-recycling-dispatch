@@ -57,7 +57,8 @@ body.ai-open .ai { transform: none; visibility: visible; }
 /* лента */
 .ai-feed { flex: 1; overflow-y: auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; scrollbar-color: var(--ai-line-2) transparent; }
 .ai-welcome { padding: 14px 14px 12px; border-radius: 12px; background: var(--ai-panel); border: 1px solid var(--ai-line); color: var(--ai-text-2); font-size: 13.5px; }
-.ai-welcome b { display: block; color: var(--ai-text); font-size: 14px; margin-bottom: 6px; }
+.ai-welcome b { color: var(--ai-text); }
+.ai-welcome > b { display: block; font-size: 14px; margin-bottom: 6px; }
 .ai-welcome ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .ai-welcome li::marker { color: var(--ai-em-2); }
 .ai-welcome p { margin: 6px 0; }
