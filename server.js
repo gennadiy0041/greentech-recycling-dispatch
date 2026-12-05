@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Статический сервер без зависимостей: npm start → http://localhost:5173
+// Статический сервер: npm start → http://localhost:5173
 // Браузер загружает ES-модули ядра напрямую, поэтому нужен http://, а не file://.
+// /api/assistant — ИИ-помощник диспетчера (ключ берётся из .env и остаётся на сервере).
 
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -8,6 +9,12 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)));
+try {
+  process.loadEnvFile(join(root, '.env'));
+} catch {
+  /* .env нет — ИИ возьмёт ключ из окружения или будет выключен */
+}
+const { handleAssistant } = await import('./server/assistant.js');
 const port = Number(process.env.PORT ?? 5173);
 
 const TYPES = {
@@ -17,6 +24,8 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.csv': 'text/csv; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.ico': 'image/x-icon',
@@ -25,7 +34,13 @@ const TYPES = {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    if (await handleAssistant(req, res, url)) return;
     let path = decodeURIComponent(url.pathname);
+    // Секреты и служебное не раздаём: .env, .git, node_modules, серверный код.
+    if (/(^|\/)\.|^\/(node_modules|server)(\/|$)/.test(path)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Не найдено');
+      return;
+    }
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));
     if (!file.startsWith(root)) {
@@ -50,4 +65,6 @@ const server = createServer(async (req, res) => {
 
 server.listen(port, () => {
   console.log(`Диспетчерская запущена: http://localhost:${port}`);
+  console.log(`ОБХОД:                  http://localhost:${port}/obhod/`);
+  console.log(`ИИ-помощник: ${process.env.ANTHROPIC_API_KEY ? 'включён' : 'выключен (нет ANTHROPIC_API_KEY в .env)'}`);
 });

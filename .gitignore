@@ -11,3 +11,4 @@ desktop.ini
 materials/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+!.env.example

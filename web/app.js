@@ -595,6 +595,15 @@ function revertWhatIf() {
   toast('Возврат к действующей смене: черновик изменений отброшен.');
 }
 
+/** Вариант от ИИ-диспетчера: готовая смена с изменениями открывается рядом с действующим планом. */
+function proposeVariant(shift, title) {
+  state.draft = toDraft(shift, state.draft);
+  if (state.view === 'console') renderInputsOnly();
+  refreshInputState();
+  openWhatIf(title);
+  return state.whatIf;
+}
+
 /** «Что изменить, чтобы забрать точку»: поднять лимиты машины на дефицит и показать вариант рядом. */
 function tryFix(pointId, truckIndex) {
   const d = state.plan?.deferred.find((x) => x.id === pointId);
@@ -756,6 +765,7 @@ function render() {
     $view.innerHTML = `<div class="page">${renderChecks(state)}</div>`;
   }
   hydratePhotos($view);
+  document.dispatchEvent(new CustomEvent('ai:context'));
 }
 
 function renderConsole() {
@@ -994,7 +1004,7 @@ const tourApp = {
 };
 
 // Контрольные прогоны и смены эксперимента открываются прямо в диспетчерской.
-window.__dispatch = { state, loadPreset, recalc, complete, undo, takePhoto, startTour: () => startTour(tourApp) };
+window.__dispatch = { state, loadPreset, recalc, complete, undo, takePhoto, startTour: () => startTour(tourApp), setView, applyWhatIf, revertWhatIf, linkPoint, proposeVariant, toast };
 
 function openScenario(checkKey) {
   const check = state.checks?.find((c) => c.key === checkKey);

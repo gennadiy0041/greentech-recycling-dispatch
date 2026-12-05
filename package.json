@@ -20,5 +20,8 @@
     "demo:tour-check": "node demo/playwright/tour-check.mjs",
     "demo:verify": "node demo/verify-output.mjs",
     "demo:all": "node demo/make-all.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
   }
 }
