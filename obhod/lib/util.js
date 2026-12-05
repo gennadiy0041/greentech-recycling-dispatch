@@ -1,4 +1,4 @@
-// Мелкие помощники интерфейса «ОБХОД»: экранирование, числа, склонения, время, иконки.
+// Мелкие помощники интерфейса «PULT»: экранирование, числа, склонения, время, иконки.
 
 export const esc = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -83,7 +83,7 @@ export const icon = (name, extra = '') => {
   return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${rest}>${paths[name] ?? ''}</svg>`;
 };
 
-/** Знак «ОБХОД»: контур маршрута с точкой площадки — строгая геометрия, цвет из currentColor. */
+/** Знак «PULT»: контур маршрута с точкой площадки — строгая геометрия, цвет из currentColor. */
 export const logoMark = (size = 28) => `<svg class="logo-mark" width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true" fill="none">
   <rect x="2.5" y="2.5" width="23" height="23" rx="5" stroke="currentColor" stroke-width="2.2" opacity="0.45"/>
   <path d="M8 19.5V11a3 3 0 013-3h8.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>

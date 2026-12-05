@@ -46,7 +46,7 @@ function save() {
 }
 const newTopic = () => `obhod-zal-${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-3)}`;
 
-/** Адрес страницы телефона: на GitHub Pages — рядом с «ОБХОДом», локально — опубликованная копия. */
+/** Адрес страницы телефона: на GitHub Pages — рядом с «PULT», локально — опубликованная копия. */
 function phoneUrl({ local = false } = {}) {
   const base = local || location.hostname.endsWith('github.io') ? new URL('../zal/', location.href).href : `${PUBLIC_ROOT}zal/`;
   return `${base}?t=${z.topic}`;

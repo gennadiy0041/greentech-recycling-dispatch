@@ -19,7 +19,7 @@ export function renderShell(state, page) {
   const driverId = state.plan?.trucks[state.driverTruck]?.id ?? 'M1';
   return `
     <header class="topbar">
-      <a class="logo" href="#/" data-go="landing" aria-label="ОБХОД — на главную">${logoMark(26)}<span>ОБХОД</span></a>
+      <a class="logo" href="#/" data-go="landing" aria-label="PULT — на главную">${logoMark(26)}<span>PULT</span></a>
       <nav class="nav" aria-label="Разделы">
         ${NAV.map(([key, label]) => `<a href="#/${key}" data-go="${key}" class="${state.route === key ? 'is-on' : ''}" ${state.route === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
       </nav>

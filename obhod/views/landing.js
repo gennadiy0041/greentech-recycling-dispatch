@@ -13,7 +13,7 @@ export function renderLanding(state) {
     <div class="l-map"><div class="map-slot"></div></div>
     <div class="l-shade"></div>
     <header class="l-top">
-      <a class="logo" href="#/" data-go="landing">${logoMark(28)}<span>ОБХОД</span></a>
+      <a class="logo" href="#/" data-go="landing">${logoMark(28)}<span>PULT</span></a>
       <nav class="l-nav">
         <a href="#platform">Платформа</a>
         <a href="#cities">Для кампусов и городов</a>
@@ -55,7 +55,7 @@ export function renderLanding(state) {
       <article class="l-card">
         <span class="l-card-ic">${icon('alert')}</span>
         <h3>Риск виден до того, как мусор не забрали</h3>
-        <p>Срочная площадка (заполнение от 85 %) не помещается в рейсы — ОБХОД подсвечивает её на карте и считает дефицит каждой машины в килограммах и минутах.</p>
+        <p>Срочная площадка (заполнение от 85 %) не помещается в рейсы — PULT подсвечивает её на карте и считает дефицит каждой машины в килограммах и минутах.</p>
       </article>
       <article class="l-card" id="operators">
         <span class="l-card-ic">${icon('map')}</span>
@@ -70,7 +70,7 @@ export function renderLanding(state) {
     </section>
 
     <footer class="l-foot">
-      <span>${logoMark(18)} ОБХОД · кейс GreenTech «План вывоза вторсырья» · IT Fest 2026 · Co-Pilot</span>
+      <span>${logoMark(18)} PULT · кейс GreenTech «План вывоза вторсырья» · IT Fest 2026 · Co-Pilot</span>
       <span>Снимки © Esri, Maxar · маршруты OSRM, © OpenStreetMap · расчёт работает без сети</span>
     </footer>
   </div>`;

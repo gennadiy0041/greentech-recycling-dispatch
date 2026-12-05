@@ -17,7 +17,7 @@ export function renderDriver(state) {
   return `
   <section class="page page-driver">
     <div class="phone">
-      <header class="ph-top">${logoMark(20)}<span class="ph-brand">ОБХОД</span><span class="ph-sep"></span><span>Задание водителя</span><b>Рейс ${truckLabel(ti)}</b></header>
+      <header class="ph-top">${logoMark(20)}<span class="ph-brand">PULT</span><span class="ph-sep"></span><span>Задание водителя</span><b>Рейс ${truckLabel(ti)}</b></header>
       ${plan.trucks.length > 1 ? `<div class="ph-trucks">${plan.trucks.map((x) => `<button class="${x.index === ti ? 'is-on' : ''}" data-action="driver-truck" data-index="${x.index}">${truckLabel(x.index)} · ${x.planned.length} в плане</button>`).join('')}</div>` : ''}
       <div class="ph-card">
         ${

@@ -36,7 +36,7 @@ const SYSTEM_HEAD = (product) => `Ты — ИИ-диспетчер, встрое
 
 const SCREENS = {
   obhod: {
-    product: 'ОБХОД',
+    product: 'PULT',
     keys: ['landing', 'shift', 'routes', 'sites', 'fleet', 'reports', 'driver'],
     text: `## Экраны приложения (инструмент navigate)
 - landing — главная: обзор смены на спутниковой карте.
