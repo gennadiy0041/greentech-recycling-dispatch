@@ -70,7 +70,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`Диспетчерская запущена: http://localhost:${port}`);
-  console.log(`ОБХОД:                  http://localhost:${port}/obhod/`);
+  console.log(`Карта «ОБХОД»:              http://localhost:${port}/  (→ /obhod/)`);
+  console.log(`Классическая диспетчерская: http://localhost:${port}/dispatch.html`);
   console.log(`ИИ-помощник: ${process.env.ANTHROPIC_API_KEY ? 'включён' : 'выключен (нет ANTHROPIC_API_KEY в .env)'}`);
 });

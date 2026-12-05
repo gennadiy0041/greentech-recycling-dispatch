@@ -1,12 +1,12 @@
 // Скриншоты финальной версии для README, описания и презентации — через обычный интерфейс
 // (клики и ввод с клавиатуры), в установленном Microsoft Edge. Приложению скрипт не нужен.
 //   npm start  ·  npm i --no-save playwright-core (или NODE_PATH к уже установленному playwright-core)
-//   node scripts/screenshots.cjs http://localhost:5173/ docs/screenshots
+//   node scripts/screenshots.cjs http://localhost:5173/dispatch.html docs/screenshots
 const { chromium } = require('playwright-core');
 const path = require('path');
 
 (async () => {
-  const [url = 'http://localhost:5173/', outDir = 'docs/screenshots'] = process.argv.slice(2);
+  const [url = 'http://localhost:5173/dispatch.html', outDir = 'docs/screenshots'] = process.argv.slice(2);
   const browser = await chromium.launch({ channel: 'msedge' });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const shot = async (name) => {

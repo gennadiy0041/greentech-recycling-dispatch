@@ -3,63 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Вывоз вторсырья · Диспетчерская</title>
-    <meta name="description" content="Диспетчерская панель вывоза вторсырья: совместный план рейсов двух машин с объяснением выбора. IT Fest 2026, Co-Pilot, GreenTech." />
-    <link rel="icon" href="web/assets/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="web/vendor/driver.js/driver.css" />
-    <link rel="stylesheet" href="web/styles.css" />
-    <link rel="stylesheet" href="ai/panel.css" />
+    <title>ОБХОД · вывоз вторсырья под контролем</title>
+    <meta name="description" content="Диспетчерская вывоза вторсырья на карте Астаны: совместный план рейсов двух машин с объяснением выбора. IT Fest 2026, Co-Pilot, GreenTech." />
+    <meta name="theme-color" content="#0b0f0e" />
+    <link rel="icon" href="obhod/assets/favicon.svg" type="image/svg+xml" />
+    <!-- Главная страница открывает карту «ОБХОД». Классическая диспетчерская (как в видео и на скриншотах) — dispatch.html.
+         Старые ссылки корневой версии (#driver, #compare, #checks) по-прежнему ведут в неё. -->
+    <script>
+      (() => {
+        const old = /^#(driver|compare|checks|console)\b/.test(location.hash);
+        location.replace(old ? 'dispatch.html' + location.search + location.hash : 'obhod/' + location.search + (location.hash || '#/shift'));
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=obhod/#/shift" /></noscript>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0f0e; color: #e9f0ec; font: 16px/1.5 system-ui, 'Segoe UI', sans-serif; }
+      a { color: #34d399; }
+    </style>
   </head>
   <body>
-    <div class="app">
-      <header class="topbar">
-        <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M5 7.2h22" stroke="#f2f1ec" stroke-width="2.2" stroke-linecap="round" />
-            <path d="M13 3.6h6" stroke="#f2f1ec" stroke-width="2.2" stroke-linecap="round" />
-            <rect x="7.4" y="10" width="17.2" height="19" rx="2.6" fill="none" stroke="#f2f1ec" stroke-width="2.2" />
-            <rect x="10.2" y="14.2" width="11.6" height="12" rx="1" fill="#ff4d12" />
-            <path d="M9.6 13.1h12.8" stroke="#ff4d12" stroke-width="1.4" stroke-dasharray="2 1.6" />
-          </svg>
-          <div>
-            <div class="brand-title">Вывоз вторсырья</div>
-            <div class="brand-sub">Диспетчерская · GreenTech</div>
-          </div>
-        </div>
-        <nav class="nav" aria-label="Разделы">
-          <button data-view="console" aria-current="page">Диспетчерская</button>
-          <button data-view="compare">Сравнение A · B · C</button>
-          <button data-view="checks">Контрольные прогоны</button>
-          <button data-view="driver" class="nav-driver">Водитель</button>
-        </nav>
-        <div class="topbar-right">
-          <button class="icon-btn tour-btn" data-action="tour" title="Пошаговый тур: машина задерживается — вы меняете лимит, план пересчитывается">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l10.5 6.5L8 18.5z" /></svg>
-            <span class="lbl">Пройти демо</span>
-          </button>
-          <label class="preset"><span class="preset-label">Смена</span>
-            <select id="preset" aria-label="Загрузить смену"></select>
-          </label>
-          <button class="icon-btn" data-action="import" title="Загрузить смену из JSON или CSV">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" /><path d="M4 15v5h16v-5" /></svg>
-            <span class="lbl">Импорт</span>
-          </button>
-          <button class="icon-btn" data-action="export" title="Выгрузить смену, план и журнал в JSON">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5" /><path d="M4 15v5h16v-5" /></svg>
-            <span class="lbl">Экспорт</span>
-          </button>
-          <button class="icon-btn" data-action="reset" title="Вернуть исходные данные выбранной смены">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 107.5-7.5A7.4 7.4 0 006.6 6.8" /><path d="M4.5 3.5v4.5H9" /></svg>
-            <span class="lbl">Сброс</span>
-          </button>
-          <input type="file" id="import-file" accept=".json,.csv" hidden />
-        </div>
-      </header>
-      <main id="view"></main>
-    </div>
-    <div id="overlay"></div>
-    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-    <script type="module" src="web/app.js"></script>
-    <script type="module" src="web/ai-assistant.js"></script>
+    <p>Открываем карту… <a href="obhod/#/shift">карта «ОБХОД»</a> · <a href="dispatch.html">классическая диспетчерская</a></p>
   </body>
 </html>

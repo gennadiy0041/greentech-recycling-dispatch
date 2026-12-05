@@ -3,7 +3,7 @@
 //
 //   npm start                                   (в соседнем терминале)
 //   npm i --no-save playwright-core             (один раз; браузер — установленный Microsoft Edge)
-//   node scripts/record-demo.cjs http://localhost:5173/ materials
+//   node scripts/record-demo.cjs http://localhost:5173/dispatch.html materials
 //   ffmpeg -f concat -safe 0 -i materials/list.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 26 -preset slow -movflags +faststart docs/video/greentech-final-demo.mp4
 const { chromium } = require('playwright-core');
 
