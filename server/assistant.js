@@ -285,9 +285,13 @@ export async function handleAssistant(req, res, url) {
         tools: toolsFor(app),
         messages,
         output_config: { effort: EFFORT },
+        // Переписка хранится в браузере и переживает обновления сайта. Если с тех пор изменилась
+        // системная инструкция или список инструментов, старые блоки рассуждений к ней уже не подходят:
+        // API их отбрасывает и отвечает, а не возвращает 400 «block is bound to a different conversation».
+        thinking: { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } },
         cache_control: { type: 'ephemeral' },
         // Если модель откажет по линии безопасности, сервер сам повторит запрос на запасной модели.
-        betas: ['server-side-fallback-2026-07-01'],
+        betas: ['server-side-fallback-2026-07-01', 'thinking-binding-controls-2026-08-01'],
         fallbacks: 'default',
       },
       { signal: controller.signal },
